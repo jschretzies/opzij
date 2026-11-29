@@ -135,6 +135,42 @@ h3{font-family:var(--display);font-weight:800;font-size:20px;margin:4px 0 -10px}
 .skin:disabled{cursor:default}
 .buy:focus-visible,.skin:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .add{color:#c98a00;font-size:16px;margin-right:4px}
+/* Startscherm, uitdagingen en scores */
+#title .inner{gap:16px}
+#title .actions{gap:10px}
+.title-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.icon-toggles{display:flex;gap:8px;padding-top:12px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;position:relative;padding:0}
+.iconbtn svg{width:22px;height:22px}
+.iconbtn.off{color:var(--ink-soft)}
+.iconbtn.off::after{content:"";position:absolute;width:26px;height:2.5px;background:var(--red);transform:rotate(-45deg);border-radius:2px}
+.iconbtn:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.daily{border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.daily-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.daily-head b{font-family:var(--display);font-size:17px}
+.daily-head span{font-size:12.5px;color:var(--ink-soft);font-weight:600}
+.dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.dlist li{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;font-size:14px;line-height:1.25}
+.dlist .chk{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.dlist li.done .chk{background:#22c08a;border-color:#22c08a;box-shadow:inset 0 0 0 3px #fff}
+.dlist .txt{min-width:0;font-weight:600}
+.dlist .txt small{display:block;color:var(--ink-soft);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.dlist li.done .txt{color:var(--ink-soft)}
+.dlist .rw{display:flex;align-items:center;gap:4px;font-weight:700;font-variant-numeric:tabular-nums;font-size:13px}
+.dlist li.done .rw{color:#22c08a}
+.dlist .rw .coin-dot{width:13px;height:13px;box-shadow:inset 0 0 0 2px #e29a00}
+.scorelist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.scorelist li{background:#fff;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:11px 14px}
+.scorelist .rk{font-family:var(--display);font-weight:800;font-size:18px;color:var(--ink-soft)}
+.scorelist li:first-child .rk{color:#c98a00}
+.scorelist .sc{display:flex;align-items:center;gap:7px;font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.scorelist .sc .coin-dot{width:18px;height:18px;box-shadow:inset 0 0 0 3px #e29a00}
+.scorelist .meta{font-size:12.5px;color:var(--ink-soft);text-align:right;line-height:1.35;font-variant-numeric:tabular-nums}
+.scorelist li.latest{background:#fff6dc}
+.scorelist li.empty{display:block;color:var(--ink-soft);font-size:14px;line-height:1.4}
+.note{margin:0;font-size:13px;color:var(--ink-soft)}
+@media (max-height:700px){#title .lede{display:none}}
 @media (min-height:760px){.legend{gap:16px 18px}}
 @media (prefers-reduced-motion:reduce){.btn,#combo{transition:none}}
 </style>
@@ -161,10 +197,37 @@ h3{font-family:var(--display);font-weight:800;font-size:20px;margin:4px 0 -10px}
 
 <section id="title" class="screen">
   <div class="inner">
-    <h1 class="mark" aria-label="Opzij!"><span>O</span><span>p</span><span>z</span><span>i</span><span>j</span><span>!</span></h1>
-    <p class="lede">Loop door een eindeloze menigte. Iedereen stapt voor je opzij, en daaronder ligt van alles verstopt. Pak zoveel mogelijk munten, maar laat je niet grijpen.</p>
+    <div class="title-top">
+      <h1 class="mark" aria-label="Opzij!"><span>O</span><span>p</span><span>z</span><span>i</span><span>j</span><span>!</span></h1>
+      <div class="icon-toggles">
+        <button id="soundBtnT" class="iconbtn" aria-label="Geluid aan of uit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+        <button id="musicBtnT" class="iconbtn" aria-label="Muziek aan of uit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="17.5" cy="15.5" r="2.8" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <p class="lede">Iedereen stapt voor je opzij. Pak de verstopte munten en ontwijk grijpers en vallen.</p>
+    <div class="daily">
+      <div class="daily-head"><b>Uitdagingen van vandaag</b><span id="streakTitle"></span></div>
+      <ul class="dlist" id="dailyTitle"></ul>
+    </div>
+    <div class="grow"></div>
+    <div class="actions">
+      <div class="record"><span>Jouw record</span><b id="bestTitle">0</b></div>
+      <button id="playBtn" class="btn primary">Spelen</button>
+      <div class="row2">
+        <button id="shopBtn" class="btn shopbtn"><span>Winkel</span><span class="wallet-sm"><span class="coin-dot"></span><span id="bankTitle">0</span></span></button>
+        <button id="scoresBtn" class="btn">Scores</button>
+      </div>
+      <button id="helpBtn" class="btn quiet small">Hoe werkt het?</button>
+    </div>
+  </div>
+</section>
+
+<section id="help" class="screen" hidden>
+  <div class="inner">
+    <h2>Hoe werkt het?</h2>
+    <p class="lede">Zet je duim ergens op het scherm en sleep om te lopen. De menigte stapt opzij, en daaronder ligt van alles verstopt. Elke dag zijn er drie nieuwe uitdagingen. Haal je ze alle drie, dan groeit je reeks en krijg je een bonus van 100 munten per dag op rij (tot 700).</p>
     <ul class="legend">
-      <li><canvas data-icon="coin" width="72" height="72"></canvas><div><b>Munt</b><small>1 munt. Snel achter elkaar telt dubbel, daarna driedubbel</small></div></li>
+      <li><canvas data-icon="coin" width="72" height="72"></canvas><div><b>Munt</b><small>1 munt</small></div></li>
       <li><canvas data-icon="gem" width="72" height="72"></canvas><div><b>Diamant</b><small>5 munten waard</small></div></li>
       <li><canvas data-icon="puzzle" width="72" height="72"></canvas><div><b>Puzzelstuk</b><small>Vier stuks: een schatkist met 25 munten</small></div></li>
       <li><canvas data-icon="magnet" width="72" height="72"></canvas><div><b>Magneet</b><small>Trekt munten naar je toe</small></div></li>
@@ -178,12 +241,17 @@ h3{font-family:var(--display);font-weight:800;font-size:20px;margin:4px 0 -10px}
       <li><canvas data-icon="spike" width="72" height="72"></canvas><div><b>Spijkers en zwaaiarm</b><small>Wacht tot de spijkers zakken, ontwijk de arm</small></div></li>
     </ul>
     <div class="grow"></div>
-    <div class="actions">
-      <div class="record"><span>Jouw record</span><b id="bestTitle">0</b></div>
-      <button id="playBtn" class="btn primary">Spelen</button>
-      <button id="shopBtn" class="btn shopbtn"><span>Winkel</span><span class="wallet-sm"><span class="coin-dot"></span><span id="bankTitle">0</span></span></button>
-      <div class="toggles"><button id="soundBtnT" class="btn quiet small">Geluid: aan</button><button id="musicBtnT" class="btn quiet small">Muziek: aan</button></div>
-    </div>
+    <div class="actions"><button id="helpBack" class="btn primary">Terug</button></div>
+  </div>
+</section>
+
+<section id="scores" class="screen" hidden>
+  <div class="inner">
+    <h2>Scores</h2>
+    <ol id="scoreList" class="scorelist"></ol>
+    <p class="note">Je beste 10 potjes op deze telefoon.</p>
+    <div class="grow"></div>
+    <div class="actions"><button id="scoresBack" class="btn primary">Terug</button></div>
   </div>
 </section>
 
@@ -209,16 +277,19 @@ h3{font-family:var(--display);font-weight:800;font-size:20px;margin:4px 0 -10px}
     <div class="stats">
       <div><small>Afstand</small><b id="stDist">0 m</b></div>
       <div><small>Tijd</small><b id="stTime">0:00</b></div>
-      <div><small>Beste combo</small><b id="stCombo">x1</b></div>
+      <div><small>Missies</small><b id="stMis">0</b></div>
       <div><small>Schatkisten</small><b id="stChest">0</b></div>
     </div>
     <div class="record"><span>Jouw record</span><b id="bestOver">0</b></div>
     <div class="record"><span>In je spaarpot</span><b><span id="overAdd" class="add">+0</span><span id="overBank">0</span></b></div>
+    <div class="daily">
+      <div class="daily-head"><b>Uitdagingen van vandaag</b><span id="streakOver"></span></div>
+      <ul class="dlist" id="dailyOver"></ul>
+    </div>
     <div class="grow"></div>
     <div class="actions">
       <button id="againBtn" class="btn primary">Opnieuw</button>
-      <button id="overShop" class="btn">Winkel</button>
-      <button id="menuBtn" class="btn quiet">Naar menu</button>
+      <div class="row2"><button id="overShop" class="btn">Winkel</button><button id="menuBtn" class="btn">Menu</button></div>
     </div>
   </div>
 </section>
@@ -244,7 +315,7 @@ const POWER = { magnet: { name: 'Magneet', dur: 9 }, sprint: { name: 'Sprint', d
 const COLOR_NAMES = ['blauwe', 'gele', 'groene', 'roze', 'paarse', 'lichtblauwe', 'lichtgroene'];
 
 /* ---------- Spaarpot en winkel ---------- */
-const UP0 = { speed: 0, magnet: 0, combo: 0, luck: 0, shield: 0 };
+const UP0 = { speed: 0, magnet: 0, combo: 0, luck: 0, shield: 0, revive: 0 };
 const save = { bank: 0, up: { ...UP0 }, skin: 'ink', owned: ['ink'] };
 try {
   const s = JSON.parse(localStorage.getItem('opzij-save') || 'null');
@@ -252,19 +323,19 @@ try {
 } catch (e) {}
 function persist() { try { localStorage.setItem('opzij-save', JSON.stringify(save)); } catch (e) {} }
 const UPGRADES = [
-  { id: 'speed', icon: 'sprint', name: 'Snellere schoenen', desc: 'Je loopt 5% sneller per niveau', prices: [40, 100, 200] },
-  { id: 'magnet', icon: 'magnet', name: 'Sterkere magneet', desc: 'Werkt 3 seconden langer en trekt verder', prices: [40, 100, 200] },
-  { id: 'combo', icon: 'coin', name: 'Combo-geheugen', desc: 'Meer tijd om je combo vast te houden', prices: [40, 100, 200] },
-  { id: 'luck', icon: 'gem', name: 'Meer vondsten', desc: 'Vaker diamanten en spullen in de menigte', prices: [60, 150, 300] },
-  { id: 'shield', icon: 'shield', name: 'Startschild', desc: 'Begin elk potje met een schild', prices: [150] },
+  { id: 'speed', icon: 'sprint', name: 'Snellere schoenen', desc: 'Je loopt 5% sneller per niveau', prices: [400, 1200, 3000] },
+  { id: 'magnet', icon: 'magnet', name: 'Sterkere magneet', desc: 'Werkt 3 seconden langer en trekt verder', prices: [300, 900, 2500] },
+  { id: 'luck', icon: 'gem', name: 'Meer vondsten', desc: 'Vaker diamanten en spullen in de menigte', prices: [500, 1500, 4000] },
+  { id: 'shield', icon: 'shield', name: 'Startschild', desc: 'Begin elk potje met een schild', prices: [2000] },
+  { id: 'revive', icon: 'heart', name: 'Tweede kans', desc: 'Eén keer per potje opnieuw opstaan als je af bent', prices: [5000] },
 ];
 const SKINS = [
   { id: 'ink', name: 'Inkt', col: INK, price: 0 },
-  { id: 'night', name: 'Nacht', col: '#2c3e9e', price: 100 },
-  { id: 'moss', name: 'Mos', col: '#2f6b4f', price: 150 },
-  { id: 'plum', name: 'Pruim', col: '#6b2f5f', price: 250 },
-  { id: 'ghost', name: 'Spook', col: '#ffffff', price: 400, eye: INK, outline: true },
-  { id: 'rainbow', name: 'Regenboog', col: 'rainbow', price: 750 },
+  { id: 'night', name: 'Nacht', col: '#2c3e9e', price: 800 },
+  { id: 'moss', name: 'Mos', col: '#2f6b4f', price: 1500 },
+  { id: 'plum', name: 'Pruim', col: '#6b2f5f', price: 3000 },
+  { id: 'ghost', name: 'Spook', col: '#ffffff', price: 6000, eye: INK, outline: true },
+  { id: 'rainbow', name: 'Regenboog', col: 'rainbow', price: 12000 },
 ];
 const skin = () => SKINS.find(s => s.id === save.skin) || SKINS[0];
 const comboWin = () => 1.3 + 0.3 * save.up.combo;
@@ -487,6 +558,10 @@ function drawItem(c, type, x, y, t) {
     c.fillStyle = '#ff7ac6'; c.beginPath(); c.moveTo(-6, -2.5); c.lineTo(3, -7); c.lineTo(3, 7); c.lineTo(-6, 2.5); c.closePath(); c.fill();
     c.fillStyle = INK; c.fillRect(-7.5, -2.5, 2.5, 5);
     c.strokeStyle = INK; c.lineWidth = 1.4; c.beginPath(); c.arc(4, 0, 4, -0.9, 0.9); c.stroke();
+  } else if (type === 'heart') {
+    c.fillStyle = '#ff5a7a'; c.beginPath(); c.moveTo(0, 9);
+    c.bezierCurveTo(-13, 0, -9, -11, 0, -4); c.bezierCurveTo(9, -11, 13, 0, 0, 9); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(-4.5, -3, 2, 0, TAU); c.fill();
   } else if (type === 'chest') {
     c.fillStyle = 'rgba(27,29,41,.12)'; c.beginPath(); c.ellipse(0, 10, 16, 4, 0, 0, TAU); c.fill();
     c.fillStyle = '#b8742a'; rrect(c, -14, -6, 28, 16, 3); c.fill();
@@ -786,7 +861,7 @@ function drawGold(g) {
 
 /* ---------- Missies ---------- */
 function newMission() {
-  const opts = ['tag', 'tag', 'gem', 'combo', 'dist', 'coins', 'gold', 'stun', 'trap', 'trap'];
+  const opts = ['tag', 'tag', 'gem', 'dist', 'coins', 'gold', 'stun', 'trap', 'trap'];
   let k = opts[(Math.random() * opts.length) | 0];
   if (S.misLast === k) k = k === 'tag' ? 'coins' : 'tag';
   let m;
@@ -884,15 +959,15 @@ function setPower(type) {
 function collect(it) {
   const t = it.type;
   if (t === 'coin' || t === 'gem') {
-    S.combo = S.time - S.lastCoin < comboWin() ? Math.min(S.combo + 1, 3) : 1;
-    S.lastCoin = S.time; S.bestCombo = Math.max(S.bestCombo, S.combo);
-    const v = (t === 'gem' ? 5 : 1) * S.combo;
+    S.lastCoin = S.time;
+    const v = t === 'gem' ? 5 : 1;
+    if (t === 'gem') S.run.gems++;
     S.coins += v;
     floatText(it.x, it.y - 14, '+' + v, t === 'gem' ? '#1598d6' : '#c98a00');
     burst(it.x, it.y, t === 'gem' ? '#2ec5ff' : GOLD, 7, 120, 2.5);
-    t === 'gem' ? sfx.gem() : sfx.coin(S.combo);
+    t === 'gem' ? sfx.gem() : sfx.coin(1 + (S.lastCoinPitch = ((S.lastCoinPitch || 0) + 1) % 3));
     bumpCombo();
-    progress(t === 'gem' ? 'gem' : 'coins', 1); progress('combo', S.combo, true);
+    progress(t === 'gem' ? 'gem' : 'coins', 1);
   } else if (t === 'puzzle') {
     S.pieces++; sfx.piece(); burst(it.x, it.y, '#8e6cff', 10, 140);
     floatText(it.x, it.y - 14, S.pieces + ' / 4', '#8e6cff');
@@ -916,6 +991,14 @@ function openChest() {
 }
 function die(cause = 'grab') {
   if (P.dead) return;
+  if (save.up.revive && !S.revived) {
+    S.revived = true; S.invuln = 2.2; S.shake = 0.25;
+    P.x -= P.vx * 0.35; P.y -= P.vy * 0.35; P.vx = P.vy = 0;
+    for (let i = 0; i < 20 && trapZone(P.x, P.y, 14); i++) P.y -= 30;
+    for (const g of grabbers) { const dx = g.x - P.x, dy = g.y - P.y, d = Math.hypot(dx, dy) || 1; if (d < 200) { g.stun = 2.5; g.vx = dx / d * 380; g.vy = dy / d * 380; } }
+    burst(P.x, P.y - 14, '#ff5a7a', 24, 230); toast('Tweede kans!'); sfx.chest(); buzz(40);
+    return;
+  }
   P.dead = true; S.state = 'dying'; S.deathT = 1.0; S.shake = 0.4; S.cause = cause;
   if (cause === 'pit') { burst(P.x, P.y - 6, INK, 14, 90, 3); sfx.fall(); }
   else { burst(P.x, P.y - 14, INK, 26, 260, 4); burst(P.x, P.y - 14, RED, 10, 200, 3); sfx.die(); }
@@ -1110,7 +1193,7 @@ function update(dt) {
     if (trapHit(g.x, g.y, 9)) { // grijper in de val gelokt
       if (inView(g.x, g.y, 20)) {
         burst(g.x, g.y - 16, RED, 22, 220, 3.5); sfx.zap();
-        if (playing) { S.coins += 5; floatText(g.x, g.y - 40, '+5', '#c98a00'); progress('trap', 1); updateHud(); }
+        if (playing) { S.coins += 5; floatText(g.x, g.y - 40, '+5', '#c98a00'); progress('trap', 1); S.run.trap++; updateHud(); }
       }
       grabbers.splice(i, 1); continue;
     }
@@ -1162,7 +1245,7 @@ function update(dt) {
     if (playing && Math.hypot(P.x - g.x, P.y - g.y) < 24) {
       const v = 15;
       S.coins += v; burst(g.x, g.y - 16, GOLD, 34, 240, 4); floatText(g.x, g.y - 44, '+' + v, '#c98a00');
-      sfx.chest(); buzz(40); gold = null; progress('gold', 1); updateHud();
+      sfx.chest(); buzz(40); gold = null; progress('gold', 1); S.run.gold++; updateHud();
     } else if (g.life <= 0 || outKeep(g.x, g.y, 300)) {
       if (playing && g.life <= 0) toast('Het goudpoppetje is ontsnapt');
       gold = null;
@@ -1359,7 +1442,7 @@ function updateHud() {
     pw.querySelector('.bar').hidden = !S.power;
   }
 }
-function show(id) { ['title', 'pause', 'over', 'shop'].forEach(s => { $(s).hidden = s !== id; }); }
+function show(id) { ['title', 'pause', 'over', 'shop', 'help', 'scores'].forEach(s => { $(s).hidden = s !== id; }); }
 function startRun() {
   ensureAudio();
   P.dead = false; P.vx = P.vy = 0;
@@ -1368,7 +1451,8 @@ function startRun() {
   cam.x = P.x; cam.y = P.y;
   Object.assign(S, { state: 'play', t: 0, coins: 0, combo: 1, bestCombo: 1, lastCoin: -9, pieces: 0, chest: null, chests: 0,
     dist: 0, power: null, powerT: 0, shield: save.up.shield > 0, invuln: 0, moved: false,
-    mis: null, misDone: 0, misNext: 1.5, misLast: null, goldNext: 16 });
+    mis: null, misDone: 0, misNext: 1.5, misLast: null, goldNext: 16,
+    revived: false, run: { trap: 0, gold: 0, gems: 0 } });
   fillWorld(); updateMission(); sfx.start(); duckMusic(false);
   show(null); $('hud').hidden = false;
   const h = $('hint'); h.hidden = false; h.style.opacity = 1;
@@ -1382,7 +1466,7 @@ function pause() {
 function resume() { if (S.state !== 'paused') return; S.state = 'play'; show(null); ensureAudio(); duckMusic(false); }
 function toMenu() {
   S.state = 'title'; $('hud').hidden = true; $('hint').hidden = true;
-  $('bestTitle').textContent = S.best; $('bankTitle').textContent = save.bank; show('title'); fillWorld();
+  refreshTitle(); show('title'); fillWorld();
 }
 function gameOver() {
   S.state = 'over'; $('hud').hidden = true; $('hint').hidden = true;
@@ -1391,14 +1475,96 @@ function gameOver() {
   $('overCoins').textContent = S.coins; $('newBest').hidden = !rec || S.coins === 0;
   $('stDist').textContent = Math.round(S.dist / 40) + ' m';
   const sec = Math.floor(S.t); $('stTime').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-  $('stCombo').textContent = 'x' + S.bestCombo; $('stChest').textContent = S.chests;
+  $('stMis').textContent = S.misDone; $('stChest').textContent = S.chests;
   $('bestOver').textContent = S.best;
   $('overTitle').textContent = { grab: 'Gegrepen!', pit: 'Gevallen!', spike: 'Gespietst!', sweep: 'Weggemaaid!' }[S.cause] || 'Gegrepen!';
   save.bank += S.coins; persist();
+  const rank = addScore();
+  const dres = applyDaily({ coins: S.coins, t: S.t, dist: S.dist / 40, trap: S.run.trap, gold: S.run.gold, chest: S.chests, missions: S.misDone, gems: S.run.gems });
+  renderDaily('dailyOver', 'streakOver');
+  if (dres.doneNow) {
+    toast((dres.doneNow === 1 ? 'Uitdaging gehaald' : dres.doneNow + ' uitdagingen gehaald') + ': +' + dres.gained + ' munten' + (dres.streakBonus ? ' (met reeks-bonus)' : ''));
+    setTimeout(() => sfx.mission(), 300);
+  } else if (rank > 0 && rank <= 3 && S.coins > 0 && !rec) toast('Plek ' + rank + ' in je scores');
   duckMusic(false);
   $('overAdd').textContent = '+' + S.coins; $('overBank').textContent = save.bank;
   show('over');
 }
+/* Dagelijkse uitdagingen: elke dag dezelfde drie voor iedereen, gekozen op datum */
+const DAILY_POOL = [
+  { k: 'coins', n: [150, 250, 400], t: n => 'Verzamel ' + n + ' munten', u: '' },
+  { k: 'runCoins', n: [60, 90, 130], t: n => 'Haal ' + n + ' munten in één potje', u: '' },
+  { k: 'survive', n: [60, 90, 120], t: n => 'Overleef ' + n + ' seconden in één potje', u: ' s' },
+  { k: 'trap', n: [2, 3, 5], t: n => 'Lok ' + n + ' grijpers in een val', u: '' },
+  { k: 'gold', n: [1, 2, 3], t: n => n === 1 ? 'Vang een goudpoppetje' : 'Vang ' + n + ' goudpoppetjes', u: '' },
+  { k: 'chest', n: [1, 1, 2], t: n => n === 1 ? 'Open een schatkist' : 'Open ' + n + ' schatkisten', u: '' },
+  { k: 'dist', n: [800, 1500, 2500], t: n => 'Loop ' + n + ' meter', u: ' m' },
+  { k: 'missions', n: [3, 5, 8], t: n => 'Haal ' + n + ' missies', u: '' },
+  { k: 'gems', n: [5, 8, 12], t: n => 'Pak ' + n + ' diamanten', u: '' },
+];
+const DAILY_REWARD = [150, 250, 400];
+function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function yesterdayKey() { const y = new Date(); y.setDate(y.getDate() - 1); return dayKey(y); }
+function ensureDaily() {
+  const key = dayKey();
+  if (save.daily && save.daily.date === key) return save.daily;
+  let h = 2166136261; for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const rnd = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+  const pool = DAILY_POOL.slice(), tasks = [];
+  for (let i = 0; i < 3; i++) { const def = pool.splice((rnd() * pool.length) | 0, 1)[0]; tasks.push({ k: def.k, n: def.n[i], p: 0, done: false }); }
+  const prev = save.daily || {};
+  save.daily = { date: key, tasks, streak: prev.streak || 0, lastFull: prev.lastFull || null };
+  persist(); return save.daily;
+}
+function applyDaily(run) {
+  const D = ensureDaily(); let gained = 0, doneNow = 0, streakBonus = 0;
+  D.tasks.forEach((t, i) => {
+    if (t.done) return;
+    if (t.k === 'runCoins') t.p = Math.max(t.p, run.coins);
+    else if (t.k === 'survive') t.p = Math.max(t.p, Math.floor(run.t));
+    else t.p += Math.floor(run[t.k] || 0);
+    if (t.p >= t.n) { t.p = t.n; t.done = true; gained += DAILY_REWARD[i]; doneNow++; }
+  });
+  if (doneNow && D.tasks.every(t => t.done)) {
+    D.streak = D.lastFull === yesterdayKey() ? D.streak + 1 : 1; D.lastFull = D.date;
+    streakBonus = 100 * Math.min(D.streak, 7); gained += streakBonus;
+  }
+  save.bank += gained; persist();
+  return { gained, doneNow, streakBonus };
+}
+function renderDaily(listId, streakId) {
+  const D = ensureDaily(), ul = $(listId); ul.innerHTML = '';
+  D.tasks.forEach((t, i) => {
+    const def = DAILY_POOL.find(d => d.k === t.k), li = document.createElement('li');
+    if (t.done) li.className = 'done';
+    li.innerHTML = '<i class="chk"></i><span class="txt">' + def.t(t.n) + '<small>' + (t.done ? 'Gehaald' : t.p + ' / ' + t.n + def.u) + '</small></span>' +
+      '<span class="rw"><span class="coin-dot"></span>' + DAILY_REWARD[i] + '</span>';
+    ul.appendChild(li);
+  });
+  const alive = D.lastFull === D.date || D.lastFull === yesterdayKey();
+  $(streakId).textContent = alive && D.streak ? 'Reeks: ' + D.streak + (D.streak === 1 ? ' dag' : ' dagen') : 'Haal alle drie voor een reeks';
+}
+/* Scores: de beste 10 potjes op deze telefoon */
+let lastScoreId = null;
+function addScore() {
+  const e = { s: S.coins, t: Math.floor(S.t), d: Math.round(S.dist / 40), date: dayKey(), id: Date.now() };
+  save.scores = (save.scores || []).concat(e).sort((a, b) => b.s - a.s || a.id - b.id).slice(0, 10);
+  lastScoreId = e.id; persist();
+  return save.scores.findIndex(x => x.id === e.id) + 1;
+}
+function renderScores() {
+  const ol = $('scoreList'), list = save.scores || []; ol.innerHTML = '';
+  if (!list.length) { ol.innerHTML = '<li class="empty">Nog geen potjes gespeeld. Je beste 10 komen hier te staan.</li>'; return; }
+  list.forEach((e, i) => {
+    const li = document.createElement('li'); if (e.id === lastScoreId) li.className = 'latest';
+    const dt = new Date(e.date + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+    li.innerHTML = '<span class="rk">' + (i + 1) + '</span><span class="sc"><span class="coin-dot"></span>' + e.s + '</span>' +
+      '<span class="meta">' + dt + '<br>' + Math.floor(e.t / 60) + ':' + String(e.t % 60).padStart(2, '0') + ', ' + e.d + ' m</span>';
+    ol.appendChild(li);
+  });
+}
+function refreshTitle() { $('bestTitle').textContent = S.best; $('bankTitle').textContent = save.bank; renderDaily('dailyTitle', 'streakTitle'); }
+
 let shopFrom = 'title';
 function openShop(from) { shopFrom = from; renderShop(); show('shop'); $('shop').scrollTop = 0; }
 function renderShop() {
@@ -1435,8 +1601,10 @@ function renderShop() {
   }
 }
 function syncSound() {
-  ['soundBtn', 'soundBtnT'].forEach(id => { $(id).textContent = 'Geluid: ' + (S.sound ? 'aan' : 'uit'); });
-  ['musicBtn', 'musicBtnT'].forEach(id => { $(id).textContent = 'Muziek: ' + (S.music ? 'aan' : 'uit'); });
+  $('soundBtn').textContent = 'Geluid: ' + (S.sound ? 'aan' : 'uit');
+  $('musicBtn').textContent = 'Muziek: ' + (S.music ? 'aan' : 'uit');
+  $('soundBtnT').classList.toggle('off', !S.sound); $('soundBtnT').setAttribute('aria-pressed', S.sound);
+  $('musicBtnT').classList.toggle('off', !S.music); $('musicBtnT').setAttribute('aria-pressed', S.music);
 }
 function toggleSound() { S.sound = !S.sound; try { localStorage.setItem('opzij-sound', S.sound ? '1' : '0'); } catch (e) {} ensureAudio(); applyVolumes(); syncSound(); }
 function toggleMusic() { S.music = !S.music; try { localStorage.setItem('opzij-music', S.music ? '1' : '0'); } catch (e) {} ensureAudio(); applyVolumes(); syncSound(); }
@@ -1446,10 +1614,14 @@ $('againBtn').onclick = startRun;
 $('restartBtn').onclick = startRun;
 $('menuBtn').onclick = toMenu;
 $('shopBtn').onclick = () => openShop('title');
+$('helpBtn').onclick = () => { show('help'); $('help').scrollTop = 0; };
+$('helpBack').onclick = () => show('title');
+$('scoresBtn').onclick = () => { renderScores(); show('scores'); $('scores').scrollTop = 0; };
+$('scoresBack').onclick = () => show('title');
 $('overShop').onclick = () => openShop('over');
 $('shopBack').onclick = () => {
   if (shopFrom === 'over') { $('overBank').textContent = save.bank; show('over'); }
-  else { $('bankTitle').textContent = save.bank; show('title'); }
+  else { refreshTitle(); show('title'); }
 };
 $('quitBtn').onclick = toMenu;
 $('pauseBtn').onclick = pause;
@@ -1469,7 +1641,7 @@ document.querySelectorAll('.mark span').forEach((s, i, all) => {
 const paintLegend = () => document.querySelectorAll('canvas[data-icon]').forEach(c => paintIcon(c, c.dataset.icon));
 paintLegend();
 $('bestTitle').textContent = S.best;
-$('bankTitle').textContent = save.bank;
+refreshTitle();
 syncSound();
 
 addEventListener('resize', resize);
