@@ -302,6 +302,13 @@ button.setrow{cursor:pointer}
 .adoffer b{display:block;font-family:var(--display);font-size:17px}
 .adoffer small{color:var(--ink-soft);font-size:13px}
 .btn:disabled{opacity:.5;cursor:default}
+.avatar-cv{width:30px;height:30px;border-radius:50%;background:#eef0f6;flex:none}
+.fitting{display:flex;flex-direction:column;align-items:center;gap:12px;background:#f6f7fb;border-radius:18px;padding:14px 12px 12px}
+#lookPreview{width:120px;height:130px}
+.looktabs{width:100%;grid-template-columns:repeat(4,1fr)}
+.skin .req{font-size:11.5px;line-height:1.25;text-align:center;color:var(--ink-soft)}
+.scorelist li.av{grid-template-columns:24px 34px 1fr auto}
+.scorelist .avc{width:34px;height:34px;border-radius:50%;background:#f0f1f6}
 @media (min-height:760px){.legend{gap:16px 18px}}
 @media (prefers-reduced-motion:reduce){.btn,#combo{transition:none}}
 </style>
@@ -353,7 +360,7 @@ button.setrow{cursor:pointer}
     <header class="lobby-top">
       <button id="shopBtn" class="wallet-chip" aria-label="Spaarpot" data-ta><span class="coin-dot"></span><b id="bankTitle">0</b></button>
       <div class="top-right">
-        <button id="profileBtn" class="name-chip"><span class="avatar"></span><span id="nameChip">Speler</span></button>
+        <button id="profileBtn" class="name-chip"><canvas id="avatarCv" class="avatar-cv" width="56" height="56" aria-hidden="true"></canvas><span id="nameChip">Speler</span></button>
         <button id="settingsBtn" class="iconbtn" aria-label="Instellingen" data-ta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="15.5" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9.5" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
       </div>
     </header>
@@ -517,6 +524,15 @@ button.setrow{cursor:pointer}
     <h3 data-t>Verbeteringen</h3>
     <ul id="upList" class="shoplist"></ul>
     <h3 data-t>Uiterlijk</h3>
+    <div class="fitting">
+      <canvas id="lookPreview" width="240" height="260" aria-hidden="true"></canvas>
+      <div class="tabs looktabs" role="tablist">
+        <button class="tab" data-cat="skin" role="tab" data-t>Kleur</button>
+        <button class="tab" data-cat="hat" role="tab" data-t>Hoed</button>
+        <button class="tab" data-cat="face" role="tab" data-t>Gezicht</button>
+        <button class="tab" data-cat="trail" role="tab" data-t>Spoor</button>
+      </div>
+    </div>
     <div id="skinGrid" class="skins"></div>
   </div>
 </section>
@@ -771,6 +787,30 @@ const EN = {
 "Pruim": "Plum",
 "Spook": "Ghost",
 "Geluid: {s}": "Sound: {s}",
+"Kleur": "Color",
+"Hoed": "Hat",
+"Gezicht": "Face",
+"Spoor": "Trail",
+"Geen": "None",
+"Pet": "Cap",
+"Muts": "Beanie",
+"Feesthoed": "Party hat",
+"Koptelefoon": "Headphones",
+"Hoge hoed": "Top hat",
+"Propellerpet": "Propeller cap",
+"Bril": "Glasses",
+"Snor": "Mustache",
+"Zonnebril": "Sunglasses",
+"Masker": "Mask",
+"Stofwolkjes": "Dust clouds",
+"Sterretjes": "Stars",
+"Hartjes": "Hearts",
+"Vuur": "Fire",
+"Goudspoor": "Gold trail",
+"Dagrace: haal {n} punten": "Daily race: score {n}",
+"Speel {n} dagen de dagrace": "Play the daily race on {n} days",
+"Je hebt de Kroon verdiend! Zet hem op in de winkel.": "You earned the Crown! Put it on in the shop.",
+"Je hebt het Goudspoor verdiend! Kies het in de winkel.": "You earned the Gold trail! Pick it in the shop.",
 "Muziek: {s}": "Music: {s}",
 "aan": "on",
 "uit": "off"
@@ -801,6 +841,40 @@ const SKINS = [
   { id: 'rainbow', name: 'Regenboog', col: 'rainbow', price: 100000 },
 ];
 const skin = () => SKINS.find(s => s.id === save.skin) || SKINS[0];
+/* Kleding: hoedjes, gezicht en sporen. 'race' = te verdienen in de dagrace in plaats van te kopen */
+const HATS = [
+  { id: 'none', name: 'Geen', price: 0 },
+  { id: 'cap', name: 'Pet', price: 3000 },
+  { id: 'beanie', name: 'Muts', price: 5000 },
+  { id: 'party', name: 'Feesthoed', price: 6000 },
+  { id: 'phones', name: 'Koptelefoon', price: 8000 },
+  { id: 'tophat', name: 'Hoge hoed', price: 12000 },
+  { id: 'propeller', name: 'Propellerpet', price: 20000 },
+  { id: 'crown', name: 'Kroon', race: { k: 'best', n: 1500 } },
+];
+const FACES = [
+  { id: 'none', name: 'Geen', price: 0 },
+  { id: 'glasses', name: 'Bril', price: 2500 },
+  { id: 'stache', name: 'Snor', price: 3500 },
+  { id: 'shades', name: 'Zonnebril', price: 4000 },
+  { id: 'mask', name: 'Masker', price: 9000 },
+];
+const TRAILS = [
+  { id: 'none', name: 'Geen', price: 0 },
+  { id: 'dust', name: 'Stofwolkjes', price: 2000 },
+  { id: 'stars', name: 'Sterretjes', price: 7000 },
+  { id: 'hearts', name: 'Hartjes', price: 10000 },
+  { id: 'fire', name: 'Vuur', price: 15000 },
+  { id: 'rainbow', name: 'Regenboog', price: 25000 },
+  { id: 'gold', name: 'Goudspoor', race: { k: 'days', n: 5 } },
+];
+const COSMETICS = { skin: SKINS, hat: HATS, face: FACES, trail: TRAILS };
+function myLook() { const l = save.look || {}; return { skin: save.skin || 'ink', hat: l.hat || 'none', face: l.face || 'none', trail: l.trail || 'none' }; }
+const encodeLook = lk => [lk.skin, lk.hat, lk.face, lk.trail].join(',');
+function decodeLook(t) { const a = String(t || '').split(','); return { skin: a[0] || 'ink', hat: a[1] || 'none', face: a[2] || 'none', trail: a[3] || 'none' }; }
+const ownKey = (cat, id) => cat === 'skin' ? id : cat + '-' + id;
+function raceDone(r) { return r.k === 'best' ? (save.raceBestEver || 0) >= r.n : (save.raceDays || []).length >= r.n; }
+function isOwned(cat, it) { if (it.id === 'none' || (cat === 'skin' && it.price === 0)) return true; if (it.race) return raceDone(it.race); return save.owned.includes(ownKey(cat, it.id)); }
 const comboWin = () => 1.3 + 0.3 * save.up.combo;
 const powerDur = t => t === 'magnet' ? 6 + 2 * save.up.magnet : POWER[t].dur;
 const magR = () => 85 + 30 * save.up.magnet;
@@ -958,7 +1032,7 @@ function rrect(c, x, y, w, h, r) {
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
   c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
 }
-function drawPerson(c, x, y, col, s, lx, ly, bob, kind, eye, outline) {
+function drawPerson(c, x, y, col, s, lx, ly, bob, kind, eye, outline, look) {
   c.save(); c.translate(x, y); c.scale(s, s);
   c.fillStyle = 'rgba(27,29,41,.10)';
   c.beginPath(); c.ellipse(0, 1, 11, 4, 0, 0, TAU); c.fill();
@@ -983,6 +1057,7 @@ function drawPerson(c, x, y, col, s, lx, ly, bob, kind, eye, outline) {
     c.beginPath(); c.moveTo(-6 + ex, -34 + bob); c.lineTo(-1.5 + ex, -31.5 + bob);
     c.moveTo(6 + ex, -34 + bob); c.lineTo(1.5 + ex, -31.5 + bob); c.stroke();
   }
+  if (look) drawGear(c, look, bob, ex, ey);
   c.restore();
 }
 function badge(c, x, y, r) {
@@ -1052,6 +1127,68 @@ function drawCrown(c, x, y) {
   c.save(); c.translate(x, y); c.fillStyle = '#e29a00';
   c.beginPath(); c.moveTo(-6, 0); c.lineTo(-6, -6); c.lineTo(-3, -3); c.lineTo(0, -7.5); c.lineTo(3, -3); c.lineTo(6, -6); c.lineTo(6, 0); c.closePath(); c.fill();
   c.restore();
+}
+function drawGear(c, lk, bob, ex, ey) {
+  const hy = -28 + bob, t = S.time;
+  // gezicht
+  if (lk.face === 'shades') {
+    c.fillStyle = '#14151d'; c.strokeStyle = '#f2f3f7'; c.lineWidth = 0.8;
+    rrect(c, -6.2 + ex, -30.3 + bob + ey, 5.4, 3.6, 1.6); c.fill(); c.stroke(); rrect(c, 0.8 + ex, -30.3 + bob + ey, 5.4, 3.6, 1.6); c.fill(); c.stroke();
+    c.fillStyle = '#f2f3f7'; c.fillRect(-0.8 + ex, -29.2 + bob + ey, 1.6, 0.8);
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-5.2 + ex, -29.6 + bob + ey, 1.4, 1); c.fillRect(1.8 + ex, -29.6 + bob + ey, 1.4, 1);
+  } else if (lk.face === 'glasses') {
+    c.strokeStyle = '#d9a514'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(-3 + ex, -28.5 + bob + ey, 2.7, 0, TAU); c.stroke();
+    c.beginPath(); c.arc(3 + ex, -28.5 + bob + ey, 2.7, 0, TAU); c.stroke();
+    c.beginPath(); c.moveTo(-0.3 + ex, -28.6 + bob + ey); c.lineTo(0.3 + ex, -28.6 + bob + ey); c.stroke();
+  } else if (lk.face === 'stache') {
+    c.fillStyle = '#b5804e';
+    c.beginPath(); c.ellipse(-2.4 + ex, -24.6 + bob + ey, 2.8, 1.3, -0.25, 0, TAU); c.ellipse(2.4 + ex, -24.6 + bob + ey, 2.8, 1.3, 0.25, 0, TAU); c.fill();
+  } else if (lk.face === 'mask') {
+    c.fillStyle = RED; rrect(c, -8.6, -30.8 + bob + ey, 17.2, 4.6, 2.2); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(-3 + ex, -28.5 + bob + ey, 1.5, 0, TAU); c.arc(3 + ex, -28.5 + bob + ey, 1.5, 0, TAU); c.fill();
+  }
+  // hoed
+  const dome = col => { c.fillStyle = col; c.beginPath(); c.arc(0, hy - 0.5, 9, Math.PI, 0); c.closePath(); c.fill(); };
+  if (lk.hat === 'cap') {
+    dome('#e5303f'); c.fillStyle = '#b81f2c'; rrect(c, -1, hy - 2.2, 13, 3.2, 1.6); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(0, hy - 9.2, 1.2, 0, TAU); c.fill();
+  } else if (lk.hat === 'beanie') {
+    dome('#3d7bff'); c.fillStyle = '#7ea6ff'; rrect(c, -9.2, hy - 3, 18.4, 3.6, 1.6); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(0, hy - 10.6, 2.8, 0, TAU); c.fill();
+  } else if (lk.hat === 'party') {
+    c.fillStyle = '#ff7ac6'; c.beginPath(); c.moveTo(-6.5, hy - 5.5); c.lineTo(6.5, hy - 5.5); c.lineTo(0.5, hy - 21); c.closePath(); c.fill();
+    c.strokeStyle = '#ffc23c'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-4.3, hy - 10); c.lineTo(4.6, hy - 10); c.moveTo(-2, hy - 15); c.lineTo(2.6, hy - 15); c.stroke();
+    c.fillStyle = '#ffc23c'; c.beginPath(); c.arc(0.5, hy - 21.5, 2.2, 0, TAU); c.fill();
+  } else if (lk.hat === 'phones') {
+    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(0, hy, 10, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+    c.fillStyle = '#26c3d9'; rrect(c, -11.5, hy - 3, 4, 7, 2); c.fill(); rrect(c, 7.5, hy - 3, 4, 7, 2); c.fill();
+  } else if (lk.hat === 'tophat') {
+    c.fillStyle = INK; rrect(c, -10.5, hy - 8.5, 21, 3, 1.4); c.fill(); rrect(c, -6.2, hy - 20, 12.4, 12.5, 1.6); c.fill();
+    c.fillStyle = RED; c.fillRect(-6.2, hy - 11.2, 12.4, 2.2);
+  } else if (lk.hat === 'propeller') {
+    c.save(); c.beginPath(); c.arc(0, hy - 0.5, 9, Math.PI, 0); c.closePath(); c.clip();
+    ['#ffc23c', '#3d7bff', '#22c08a', '#e5303f'].forEach((k, i) => { c.fillStyle = k; c.fillRect(-9 + i * 4.5, hy - 10, 4.5, 10); });
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = 1.3; c.beginPath(); c.moveTo(0, hy - 9.5); c.lineTo(0, hy - 13); c.stroke();
+    const w = Math.cos(t * 18) * 8; c.fillStyle = RED; c.beginPath(); c.ellipse(0, hy - 13.5, Math.abs(w) + 1, 1.6, 0, 0, TAU); c.fill();
+  } else if (lk.hat === 'crown') {
+    c.save(); c.translate(0, hy - 7); c.scale(1.25, 1.25); c.fillStyle = GOLD;
+    c.beginPath(); c.moveTo(-6, 0); c.lineTo(-6, -6); c.lineTo(-3, -3); c.lineTo(0, -7.5); c.lineTo(3, -3); c.lineTo(6, -6); c.lineTo(6, 0); c.closePath(); c.fill();
+    c.fillStyle = RED; c.beginPath(); c.arc(0, -2, 1.2, 0, TAU); c.fill(); c.fillStyle = '#2ec5ff'; c.beginPath(); c.arc(-3.6, -1.6, 0.9, 0, TAU); c.arc(3.6, -1.6, 0.9, 0, TAU); c.fill();
+    c.restore();
+  }
+}
+const lx_sign = ex => ex < -0.6 ? -1 : 1;
+function paintLook(canvas, lk, scale) {
+  const c = canvas.getContext('2d'), k = canvas.width / 48, sk = SKINS.find(x => x.id === lk.skin) || SKINS[0];
+  c.clearRect(0, 0, canvas.width, canvas.height); c.save(); c.scale(k, k);
+  drawPerson(c, 24, 50, sk.col, scale || 1.15, 0, 0.4, 0, 'player', sk.eye, sk.outline, lk); c.restore();
+}
+function paintHead(canvas, lk) {
+  const c = canvas.getContext('2d'), k = canvas.width / 56, sk = SKINS.find(x => x.id === lk.skin) || SKINS[0];
+  c.clearRect(0, 0, canvas.width, canvas.height); c.save(); c.scale(k, k);
+  drawPerson(c, 28, 34 + 28 * 1.25, sk.col, 1.25, 0, 0.3, 0, 'player', sk.eye, sk.outline, lk); c.restore();
 }
 function paintSkin(canvas, sk) {
   const c = canvas.getContext('2d'), s = canvas.width / 48;
@@ -1517,6 +1654,10 @@ function update(dt) {
     }
     const spd = Math.hypot(P.vx, P.vy);
     P.ph += spd * dt * 0.09;
+    if (S.look && S.look.trail !== 'none' && spd > 60 && S.state !== 'title') {
+      S.trailT = (S.trailT || 0) - dt;
+      if (S.trailT <= 0) { S.trailT = 0.045; spawnTrail(S.look.trail); }
+    }
     if (playing) S.dist += spd * dt;
   }
   cam.x += (P.x - cam.x) * Math.min(1, dt * 7); cam.y += (P.y - cam.y) * Math.min(1, dt * 7);
@@ -1778,6 +1919,7 @@ function update(dt) {
     const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; }
     p.x += p.vx * dt; p.y += p.vy * dt; const d = Math.exp(-4 * dt); p.vx *= d; p.vy *= d;
   }
+  for (let i = trails.length - 1; i >= 0; i--) { const p = trails[i]; p.life -= dt; if (p.life <= 0) { trails.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 3; }
   for (let i = texts.length - 1; i >= 0; i--) { const t = texts[i]; t.life -= dt; t.y -= 34 * dt; if (t.life <= 0) texts.splice(i, 1); }
   for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.life -= dt; r.r += 620 * dt; if (r.life <= 0) rings.splice(i, 1); }
 
@@ -1828,6 +1970,7 @@ function render() {
     drawItem(ctx, it.type, it.x, it.y - (it.fall > 0 ? it.fall * 220 : 0), S.time);
   }
 
+  drawTrails();
   // mensen, grijpers en speler, gesorteerd op diepte
   const list = [];
   for (const f of crowd) if (inView(f.x, f.y, 40)) list.push(f);
@@ -1853,7 +1996,7 @@ function render() {
       const sp = Math.hypot(P.vx, P.vy), bob = Math.sin(P.ph) * Math.min(sp / 80, 1) * 2;
       const blink = S.invuln > 0 && Math.floor(S.time * 14) % 2 === 0;
       const sk = skin();
-      if (!blink) drawPerson(ctx, P.x, P.y, sk.col, 1.12, P.lx, P.ly, bob, 'player', sk.eye, sk.outline);
+      if (!blink) drawPerson(ctx, P.x, P.y, sk.col, 1.12, P.lx, P.ly, bob, 'player', sk.eye, sk.outline, S.look);
       if (S.shield) {
         ctx.strokeStyle = 'rgba(34,192,138,.75)'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(P.x, P.y - 18, 24 + Math.sin(S.time * 6) * 1.5, 0, TAU); ctx.stroke();
@@ -1998,6 +2141,7 @@ function startRun(mode) {
     dist: 0, power: null, powerT: 0, shield: save.up.shield > 0, invuln: 0, moved: false,
     mis: null, misDone: 0, misNext: 1.5, misLast: null, goldNext: 16,
     revived: false, run: { trap: 0, gold: 0, gems: 0 }, ev: null, evNext: 22 + rand(12), evLast: null, kx: 0, ky: 0 });
+  S.look = myLook(); trails = [];
   $('eventPill').hidden = true; S.lastSec = -1; $('timeN').textContent = '0:00';
   fillWorld(); updateMission(); sfx.start(); duckMusic(false);
   show(null); $('hud').hidden = false;
@@ -2032,6 +2176,11 @@ function gameOver() {
   if (S.mode === 'race') {
     raceState();
     if (S.final > save.race.best) save.race.best = S.final;
+    const hadCrown = raceDone({ k: 'best', n: 1500 }), hadGold = raceDone({ k: 'days', n: 5 });
+    save.raceBestEver = Math.max(save.raceBestEver || 0, S.final);
+    save.raceDays = save.raceDays || []; if (!save.raceDays.includes(dayKey())) save.raceDays.push(dayKey());
+    if (!hadCrown && raceDone({ k: 'best', n: 1500 })) setTimeout(() => toast(L('Je hebt de Kroon verdiend! Zet hem op in de winkel.')), 3200);
+    if (!hadGold && raceDone({ k: 'days', n: 5 })) setTimeout(() => toast(L('Je hebt het Goudspoor verdiend! Kies het in de winkel.')), 3400);
     persist();
     $('raceNote').textContent = F('Dagrace: je beste score vandaag is {n}', { n: save.race.best });
   }
@@ -2126,7 +2275,7 @@ function renderScores() {
 }
 function refreshTitle() {
   $('bestTitle').textContent = S.best; $('bankTitle').textContent = save.bank; renderDaily('dailyTitle', 'streakTitle');
-  $('nameChip').textContent = save.name || L('Speler');
+  $('nameChip').textContent = save.name || L('Speler'); paintHead($('avatarCv'), myLook());
   const th = raceTheme(), rs = raceState(), left = RACE_TRIES - rs.tries, tk = $('raceBtn');
   tk.style.setProperty('--tc', th.col); tk.classList.toggle('done', left <= 0);
   $('raceTheme').textContent = L(th.name); $('raceDesc').textContent = L(th.desc);
@@ -2257,8 +2406,12 @@ async function submitScore(mode, score) {
   try {
     const r = await fetch(SUPA_URL + '/rest/v1/scores', {
       method: 'POST', headers: { apikey: SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ name: save.name, score, mode, day: dayKey(), player: save.pid }),
+      body: JSON.stringify({ name: save.name, score, mode, day: dayKey(), player: save.pid, look: encodeLook(myLook()) }),
     });
+    if (!r.ok && r.status === 400) { // database heeft nog geen kolom 'look': zonder uiterlijk insturen
+      const r2 = await fetch(SUPA_URL + '/rest/v1/scores', { method: 'POST', headers: { apikey: SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ name: save.name, score, mode, day: dayKey(), player: save.pid }) });
+      if (r2.ok) { save.sub[key] = score; save.pending = (save.pending || []).filter(x => x.key !== key); persist(); return; }
+    }
     if (r.ok) { save.sub[key] = score; save.pending = (save.pending || []).filter(x => x.key !== key); persist(); return; }
   } catch (e) {}
   save.pending = (save.pending || []).filter(x => x.key !== key).concat({ key, mode, score, day: dayKey() }); persist();
@@ -2271,7 +2424,9 @@ function flushPending() {
 addEventListener('online', flushPending);
 async function fetchBoard(mode) {
   const q = mode === 'race' ? 'mode=eq.race&day=eq.' + dayKey() : 'mode=eq.normal';
-  const r = await fetch(SUPA_URL + '/rest/v1/scores?select=name,score,player&' + q + '&order=score.desc&limit=100', { headers: { apikey: SUPA_KEY } });
+  const url = sel => SUPA_URL + '/rest/v1/scores?select=' + sel + '&' + q + '&order=score.desc&limit=100';
+  let r = await fetch(url('name,score,player,look'), { headers: { apikey: SUPA_KEY } });
+  if (r.status === 400) r = await fetch(url('name,score,player'), { headers: { apikey: SUPA_KEY } });
   if (!r.ok) throw new Error('scorebord');
   const seen = new Set(), out = [];
   for (const row of await r.json()) { if (seen.has(row.player)) continue; seen.add(row.player); out.push(row); if (out.length >= 20) break; }
@@ -2294,7 +2449,9 @@ async function renderBoard() {
     rows.forEach((row, i) => {
       const li = document.createElement('li'); if (row.player === save.pid) li.className = 'me';
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = row.name;
-      li.innerHTML = '<span class="rk">' + (i + 1) + '</span>';
+      li.innerHTML = '<span class="rk">' + (i + 1) + '</span>'; li.classList.add('av');
+      const av = document.createElement('canvas'); av.width = av.height = 68; av.className = 'avc';
+      paintHead(av, row.player === save.pid ? myLook() : decodeLook(row.look)); li.appendChild(av);
       li.appendChild(nm);
       const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = row.score;
       li.appendChild(sc); ol.appendChild(li);
@@ -2374,8 +2531,54 @@ function openSettings() {
   $('setNameInput').value = save.name || ''; $('setNameErr').textContent = ''; applyLang(); show('settings'); $('settings').scrollTop = 0;
 }
 
+/* ---------- Sporen achter je poppetje ---------- */
+let trails = [];
+function spawnTrail(kind) {
+  const bx = P.x - P.vx * 0.03 + rand(-4, 4), by = P.y - 4 + rand(-3, 3);
+  const base = { x: bx, y: by, vx: -P.vx * 0.15 + rand(-15, 15), vy: -P.vy * 0.15 + rand(-15, 15), life: 0.7, max: 0.7, kind, size: rand(2.5, 4.5), rot: rand(TAU) };
+  if (kind === 'dust') { base.col = '#c9ccd8'; base.size = rand(3, 5); }
+  else if (kind === 'stars') base.col = GOLD;
+  else if (kind === 'hearts') base.col = '#ff5a7a';
+  else if (kind === 'fire') { base.col = R() < 0.5 ? '#ff8a00' : '#ffc23c'; base.vy -= 40; base.life = base.max = 0.5; }
+  else if (kind === 'rainbow') { base.col = 'hsl(' + ((S.time * 240) % 360) + ',85%,60%)'; base.size = 4.5; base.vx *= 0.3; base.vy *= 0.3; }
+  else if (kind === 'gold') { base.col = R() < 0.4 ? '#fff3b0' : GOLD; base.size = rand(1.8, 3.2); }
+  trails.push(base);
+  if (trails.length > 160) trails.shift();
+}
+function drawTrails() {
+  for (const p of trails) {
+    const k = clamp(p.life / p.max, 0, 1); ctx.globalAlpha = k; ctx.fillStyle = p.col;
+    if (p.kind === 'stars' || p.kind === 'gold') {
+      const r = p.size * (p.kind === 'gold' ? 1 : 1.4); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    } else if (p.kind === 'hearts') {
+      const r = p.size * 0.9; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(r / 6, r / 6); ctx.beginPath(); ctx.moveTo(0, 5);
+      ctx.bezierCurveTo(-8, 0, -5, -7, 0, -2.5); ctx.bezierCurveTo(5, -7, 8, 0, 0, 5); ctx.fill(); ctx.restore();
+    } else {
+      const grow = p.kind === 'dust' ? (1 + (1 - k) * 1.2) : (p.kind === 'fire' ? k : 1);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * grow, 0, TAU); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
 let shopFrom = 'title';
 function openShop(from) { shopFrom = from; renderShop(); show('shop'); $('shop').scrollTop = 0; }
+let lookCat = 'skin';
+function paintTrailIcon(canvas, id) {
+  if (id === 'none') return;
+  const c = canvas.getContext('2d'), k = canvas.width / 48; c.save(); c.scale(k, k);
+  const cols = { dust: ['#c9ccd8'], stars: [GOLD], hearts: ['#ff5a7a'], fire: ['#ff8a00', '#ffc23c'], rainbow: ['#e5303f', '#ffc23c', '#22c08a', '#3d7bff', '#8e6cff'], gold: [GOLD, '#fff3b0'] }[id];
+  for (let i = 0; i < 6; i++) {
+    c.globalAlpha = 1 - i * 0.14; c.fillStyle = cols[i % cols.length];
+    const x = 14 - i * 2.2, y = 48 - i * 1.6, r = 3.2 - i * 0.3;
+    if (id === 'stars' || id === 'gold') { c.save(); c.translate(x, y); c.beginPath(); for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5, rr = j % 2 ? r * 0.45 : r * 1.3; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill(); c.restore(); }
+    else if (id === 'hearts') { c.save(); c.translate(x, y); c.scale(r / 5, r / 5); c.beginPath(); c.moveTo(0, 5); c.bezierCurveTo(-8, 0, -5, -7, 0, -2.5); c.bezierCurveTo(5, -7, 8, 0, 0, 5); c.fill(); c.restore(); }
+    else { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  }
+  c.globalAlpha = 1; c.restore();
+}
 function renderShop() {
   $('bankN').textContent = save.bank;
   const ul = $('upList'); ul.innerHTML = '';
@@ -2395,18 +2598,28 @@ function renderShop() {
     li.appendChild(btn); ul.appendChild(li); paintIcon(li.querySelector('canvas'), u.icon);
   }
   const grid = $('skinGrid'); grid.innerHTML = '';
-  for (const sk of SKINS) {
-    const own = save.owned.includes(sk.id), on = save.skin === sk.id;
+  document.querySelectorAll('.looktabs [data-cat]').forEach(b => { b.classList.toggle('on', b.dataset.cat === lookCat); b.setAttribute('aria-selected', b.dataset.cat === lookCat); });
+  const lk = myLook(); paintLook($('lookPreview'), lk, 1.25);
+  for (const it of COSMETICS[lookCat]) {
+    const own = isOwned(lookCat, it), on = lk[lookCat] === it.id, price = it.price || 0;
     const b = document.createElement('button');
-    b.className = 'skin' + (on ? ' on' : '') + (own ? '' : ' locked'); b.id = 'skin-' + sk.id;
-    b.innerHTML = '<canvas width="96" height="112"></canvas><b>' + L(sk.name) + '</b><small>' +
-      (on ? L('Gekozen') : own ? L('Kiezen') : '<span class="coin-dot"></span>' + sk.price) + '</small>';
-    if (!own && save.bank < sk.price) b.disabled = true;
+    b.className = 'skin' + (on ? ' on' : '') + (own ? '' : ' locked'); b.id = 'look-' + lookCat + '-' + it.id;
+    let status;
+    if (on) status = '<small>' + L('Gekozen') + '</small>';
+    else if (own) status = '<small>' + L('Kiezen') + '</small>';
+    else if (it.race) status = '<small class="req">' + (it.race.k === 'best' ? F('Dagrace: haal {n} punten', { n: it.race.n }) : F('Speel {n} dagen de dagrace', { n: it.race.n }) + ' (' + (save.raceDays || []).length + '/' + it.race.n + ')') + '</small>';
+    else status = '<small><span class="coin-dot"></span>' + price + '</small>';
+    b.innerHTML = '<canvas width="96" height="112"></canvas><b>' + L(it.name) + '</b>' + status;
+    if (!own && (it.race || save.bank < price)) b.disabled = true;
     b.onclick = () => {
-      if (!own) { if (save.bank < sk.price) return; save.bank -= sk.price; save.owned.push(sk.id); ensureAudio(); sfx.buy(); }
-      save.skin = sk.id; persist(); renderShop();
+      if (!own) { if (it.race || save.bank < price) return; save.bank -= price; save.owned.push(ownKey(lookCat, it.id)); ensureAudio(); sfx.buy(); }
+      if (lookCat === 'skin') save.skin = it.id; else { save.look = save.look || {}; save.look[lookCat] = it.id; }
+      persist(); renderShop();
     };
-    grid.appendChild(b); paintSkin(b.querySelector('canvas'), sk);
+    grid.appendChild(b);
+    const tryOn = Object.assign({}, lk); tryOn[lookCat] = it.id;
+    if (lookCat === 'trail') { paintLook(b.querySelector('canvas'), tryOn); paintTrailIcon(b.querySelector('canvas'), it.id); }
+    else paintLook(b.querySelector('canvas'), tryOn, lookCat === 'skin' ? 1.15 : 1.3);
   }
 }
 function syncSound() {
@@ -2436,6 +2649,7 @@ $('nameForm').addEventListener('submit', e => {
 $('menuBtn').onclick = toMenu;
 $('shopBtn').onclick = () => openShop('title');
 $('shopTab').onclick = () => openShop('title');
+document.querySelectorAll('.looktabs [data-cat]').forEach(b => { b.onclick = () => { lookCat = b.dataset.cat; renderShop(); }; });
 $('settingsBtn').onclick = openSettings;
 $('profileBtn').onclick = openSettings;
 $('settingsBack').onclick = () => { refreshTitle(); show('title'); };
