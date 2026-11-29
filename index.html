@@ -328,6 +328,16 @@ a.setrow.link span:last-child{font-size:22px;color:var(--ink-soft)}
 @keyframes wpop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 .wheeloffer{background:#f1ecff;box-shadow:inset 0 0 0 2px #c9b8ff}
 @media (prefers-reduced-motion:reduce){.wheelresult{animation:none}}
+.pop{position:fixed;inset:0;background:rgba(27,29,41,.5);display:grid;place-items:center;z-index:30;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(20px,env(safe-area-inset-left,0px))}
+.popcard{background:#fff;border-radius:26px;padding:22px 20px 14px;width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  box-shadow:0 20px 50px rgba(27,29,41,.25);animation:popin .45s cubic-bezier(.2,1.5,.4,1)}
+.popcard canvas{width:140px;height:140px}
+.popcard h2{font-size:34px;margin:4px 0 0}
+.popcard p{margin:0 0 6px;color:var(--ink-soft);font-size:15.5px;max-width:26ch}
+@keyframes popin{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.popcard{animation:none}}
+.wheel-row small{font-variant-numeric:tabular-nums}
 @media (min-height:760px){.legend{gap:16px 18px}}
 @media (prefers-reduced-motion:reduce){.btn,#combo{transition:none}}
 </style>
@@ -422,6 +432,18 @@ a.setrow.link span:last-child{font-size:22px;color:var(--ink-soft)}
     </div>
   </div>
 </section>
+
+<div id="wheelPop" class="pop" hidden role="dialog" aria-modal="true" aria-labelledby="wheelPopTitle">
+  <div class="popcard">
+    <canvas id="wheelPopCv" width="280" height="280" aria-hidden="true"></canvas>
+    <h2 id="wheelPopTitle" data-t>Gratis draai!</h2>
+    <p data-t>Je dagelijkse draai aan het gelukswiel staat klaar.</p>
+    <div class="actions wide">
+      <button id="wheelPopGo" class="btn primary" data-t>Draaien</button>
+      <button id="wheelPopLater" class="btn quiet" data-t>Later</button>
+    </div>
+  </div>
+</div>
 
 <section id="settings" class="screen" hidden>
   <div class="inner">
@@ -539,10 +561,9 @@ a.setrow.link span:last-child{font-size:22px;color:var(--ink-soft)}
       <div><span><span data-t>Missies</span> <b id="bdM1">0</b> × 60</span><b id="bdM">0</b></div>
     </div>
     <div id="wheelOffer" class="adoffer wheeloffer" hidden>
-      <div><b data-t>Gelukswiel!</b><small data-t>Je hebt een gratis draai verdiend</small></div>
+      <div><b data-t>Gelukswiel!</b><small data-t>Je gratis draai van vandaag staat klaar</small></div>
       <button id="wheelOfferBtn" class="btn primary small" data-t>Draaien</button>
     </div>
-    <p class="note" id="wheelNote"></p>
     <div id="adOffer" class="adoffer" hidden>
       <div><b data-t>Verdubbel je munten</b><small id="adOfferSub"></small></div>
       <button id="adOfferBtn" class="btn primary small" data-t>Bekijk reclame</button>
@@ -860,6 +881,17 @@ const EN = {
 "Je hebt het Goudspoor verdiend! Kies het in de winkel.": "You earned the Gold trail! Pick it in the shop.",
 "Muziek: {s}": "Music: {s}",
 "Privacy en reclame": "Privacy and ads",
+"Gratis draai!": "Free spin!",
+"Je dagelijkse draai aan het gelukswiel staat klaar.": "Your daily lucky wheel spin is ready.",
+"Later": "Later",
+"Je gratis draai van vandaag staat klaar": "Today's free spin is ready",
+"Je hebt 1 extra draai": "You have 1 extra spin",
+"Je hebt {n} extra draaien": "You have {n} extra spins",
+"Volgende gratis draai over {t}": "Next free spin in {t}",
+"Gratis draai klaar!": "Free spin ready!",
+"1 extra draai klaar": "1 extra spin ready",
+"{n} extra draaien klaar": "{n} extra spins ready",
+"Nieuwe draai over {t}": "New spin in {t}",
 "Gelukswiel": "Lucky wheel",
 "Gelukswiel!": "Lucky wheel!",
 "Je hebt een gratis draai verdiend": "You earned a free spin",
@@ -2260,13 +2292,8 @@ function gameOver() {
   $('overTitle').textContent = L({ grab: 'Gegrepen!', pit: 'Gevallen!', spike: 'Gespietst!', sweep: 'Weggemaaid!' }[S.cause] || 'Gegrepen!');
   save.bank += S.coins;
   save.runsTotal = (save.runsTotal || 0) + 1;
-  const earnedSpin = save.runsTotal % RUNS_PER_SPIN === 0;
-  if (earnedSpin) save.spins = Math.min(MAX_SPINS, (save.spins || 0) + 1);
   persist();
-  const toNextSpin = RUNS_PER_SPIN - (save.runsTotal % RUNS_PER_SPIN);
-  $('wheelOffer').hidden = !(save.spins > 0);
-  $('wheelNote').textContent = save.spins > 0 ? '' : (toNextSpin === 1 ? L('Nog 1 potje tot je volgende draai aan het gelukswiel') : F('Nog {n} potjes tot je volgende draai aan het gelukswiel', { n: toNextSpin }));
-  if (earnedSpin) setTimeout(() => { toast(L('Je hebt een gratis draai aan het gelukswiel verdiend!')); sfx.goldAppear(); }, 1200);
+  $('wheelOffer').hidden = !wheelFree();
   const rank = addScore();
   $('raceNote').hidden = S.mode !== 'race';
   if (S.mode === 'race') {
@@ -2384,9 +2411,7 @@ function refreshTitle() {
   while (pipsEl.children.length < total) pipsEl.appendChild(document.createElement('i'));
   while (pipsEl.children.length > total) pipsEl.lastChild.remove();
   [...pipsEl.children].forEach((pip, i) => pip.classList.toggle('used', i >= left));
-  const sp = save.spins || 0, toNext = RUNS_PER_SPIN - ((save.runsTotal || 0) % RUNS_PER_SPIN);
-  $('wheelBtn').classList.toggle('ready', sp > 0); $('wheelBadge').hidden = sp <= 0; $('wheelBadge').textContent = sp;
-  $('wheelSub').textContent = sp > 0 ? (sp === 1 ? L('1 draai klaar') : F('{n} draaien klaar', { n: sp })) : (toNext === 1 ? L('Nog 1 potje') : F('Nog {n} potjes', { n: toNext }));
+  updateWheelRow();
   drawWheel($('wheelMini'), 0.3, true);
   $('raceSub').textContent = left <= 0 ? L('Morgen weer') : (left === 1 ? L('Nog 1 poging') : F('Nog {n} pogingen', { n: left })) + (rs.best ? '\n' + F('Beste vandaag: {n}', { n: rs.best }) : '');
 }
@@ -2747,7 +2772,15 @@ const WHEEL = [
   { k: 'coins', n: 500, w: 5, col: '#e5303f' },
   { k: 'coins', n: 1000, w: 1.5, col: '#1b1d29' },
 ];
-const RUNS_PER_SPIN = 5, MAX_SPINS = 3;
+// Eén gratis draai per dag (nieuwe dag om middernacht). save.spins = extra draaien via reclame.
+if (save.wheelV !== 2) { save.wheelV = 2; save.spins = 0; persist(); }
+const wheelFree = () => save.wheelDay !== dayKey();
+const canSpin = () => wheelFree() || (save.spins || 0) > 0;
+function msToMidnight() { const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); return m - n; }
+function fmtCountdown(ms) {
+  const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60;
+  return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0');
+}
 let wheelRot = 0, spinning = false, wheelAdShow = null, wheelAdUsed = false;
 const raceTotal = rs => RACE_TRIES + (rs.bonus || 0);
 function drawWheel(cv, rot, small) {
@@ -2811,19 +2844,21 @@ function grantPrize(pz) {
   save.nextShield = true; return L('Je begint je volgende potje met een schild!');
 }
 function updateWheelUI() {
-  const sp = save.spins || 0, toNext = RUNS_PER_SPIN - ((save.runsTotal || 0) % RUNS_PER_SPIN);
-  $('wheelInfo').textContent = sp > 0 ? (sp === 1 ? L('Je hebt 1 gratis draai') : F('Je hebt {n} gratis draaien', { n: sp }))
-    : (toNext === 1 ? L('Speel nog 1 potje voor een gratis draai') : F('Speel nog {n} potjes voor een gratis draai', { n: toNext }));
-  $('spinBtn').disabled = spinning || sp <= 0;
+  const sp = save.spins || 0;
+  $('wheelInfo').textContent = wheelFree() ? L('Je gratis draai van vandaag staat klaar')
+    : sp > 0 ? (sp === 1 ? L('Je hebt 1 extra draai') : F('Je hebt {n} extra draaien', { n: sp }))
+    : F('Volgende gratis draai over {t}', { t: fmtCountdown(msToMidnight()) });
+  $('spinBtn').disabled = spinning || !canSpin();
 }
 function openWheel() {
   wheelAdUsed = false; $('wheelResult').hidden = true; $('wheelAdBtn').hidden = true;
   drawWheel($('wheelCv'), wheelRot); updateWheelUI(); show('wheel'); $('wheel').scrollTop = 0;
 }
 function spinWheel() {
-  if (spinning || !(save.spins > 0)) return;
+  if (spinning || !canSpin()) return;
   ensureAudio();
-  save.spins--; persist(); spinning = true; updateWheelUI();
+  if (wheelFree()) save.wheelDay = dayKey(); else save.spins--;
+  persist(); spinning = true; updateWheelUI();
   $('wheelResult').hidden = true; $('wheelAdBtn').hidden = true;
   const idx = pickPrize(), seg = TAU / WHEEL.length, off = (Math.random() - 0.5) * seg * 0.7;
   const want = -(idx * seg + off), start = wheelRot;
@@ -2848,6 +2883,34 @@ function spinWheel() {
   };
   requestAnimationFrame(step);
 }
+
+function updateWheelRow() {
+  const free = wheelFree(), sp = save.spins || 0, n = (free ? 1 : 0) + sp;
+  $('wheelBtn').classList.toggle('ready', n > 0); $('wheelBadge').hidden = n <= 0; $('wheelBadge').textContent = n;
+  $('wheelSub').textContent = free ? L('Gratis draai klaar!') : sp > 0 ? (sp === 1 ? L('1 extra draai klaar') : F('{n} extra draaien klaar', { n: sp }))
+    : F('Nieuwe draai over {t}', { t: fmtCountdown(msToMidnight()) });
+}
+// klokje: elke seconde de aftelklok bijwerken; om middernacht wordt de draai vanzelf weer vrij
+let lastWheelFree = null;
+setInterval(() => {
+  const free = wheelFree();
+  if (!$('title').hidden) updateWheelRow();
+  if (!$('wheel').hidden && !spinning) updateWheelUI();
+  if (lastWheelFree === false && free) { refreshTitle(); maybeWheelPop(); }
+  lastWheelFree = free;
+}, 1000);
+
+/* Pop-up bij het openen van de app als de dagelijkse draai klaarstaat */
+let popShown = false, popAnim = 0;
+function maybeWheelPop() {
+  if (popShown || !wheelFree() || !save.lang || !save.name || $('title').hidden) return;
+  popShown = true; $('wheelPop').hidden = false; applyLang();
+  const cv = $('wheelPopCv'), t0 = performance.now();
+  const spinPop = now => { if ($('wheelPop').hidden) return; drawWheel(cv, (now - t0) / 1000 * 0.9, false); popAnim = requestAnimationFrame(spinPop); };
+  cancelAnimationFrame(popAnim); popAnim = requestAnimationFrame(spinPop);
+  setTimeout(() => { if (!$('wheelPop').hidden) sfx.goldAppear(); }, 250);
+}
+function closeWheelPop() { $('wheelPop').hidden = true; cancelAnimationFrame(popAnim); }
 
 let shopFrom = 'title';
 function openShop(from) { shopFrom = from; renderShop(); show('shop'); $('shop').scrollTop = 0; }
@@ -2947,7 +3010,7 @@ $('obName').addEventListener('submit', e => {
   if (!validName(v)) { $('obErr').textContent = L('Gebruik 2 tot 14 letters of cijfers.'); return; }
   save.name = v; persist(); $('obErr').textContent = ''; $('obInput').blur();
   if (S.best) submitScore('normal', S.best);
-  refreshTitle(); show('title');
+  refreshTitle(); show('title'); setTimeout(maybeWheelPop, 500);
 });
 $('setName').addEventListener('submit', e => {
   e.preventDefault();
@@ -2963,10 +3026,13 @@ $('wheelBtn').onclick = () => { wheelFrom = 'title'; openWheel(); };
 $('wheelOfferBtn').onclick = () => { wheelFrom = 'over'; openWheel(); };
 $('wheelBack').onclick = () => {
   if (spinning) return;
-  if (wheelFrom === 'over') { $('overBank').textContent = save.bank; $('wheelOffer').hidden = !(save.spins > 0); show('over'); }
+  if (wheelFrom === 'over') { $('overBank').textContent = save.bank; $('wheelOffer').hidden = !wheelFree(); show('over'); }
   else { refreshTitle(); show('title'); }
 };
 $('spinBtn').onclick = spinWheel;
+$('wheelPopGo').onclick = () => { closeWheelPop(); wheelFrom = 'title'; openWheel(); };
+$('wheelPopLater').onclick = closeWheelPop;
+$('wheelPop').addEventListener('click', e => { if (e.target === $('wheelPop')) closeWheelPop(); });
 $('wheelAdBtn').onclick = () => { wheelAdUsed = true; $('wheelAdBtn').hidden = true; if (wheelAdShow) wheelAdShow(); };
 $('helpBtn').onclick = () => { show('help'); $('help').scrollTop = 0; };
 $('helpBack').onclick = () => show('title');
@@ -2985,7 +3051,7 @@ $('musicBtn').onclick = toggleMusic; $('musicBtnT').onclick = toggleMusic;
 // muziek start bij de eerste aanraking; elke knop geeft een klikje
 document.addEventListener('pointerdown', () => ensureAudio(), { passive: true });
 document.addEventListener('click', e => { if (e.target.closest('button')) { ensureAudio(); sfx.click(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if (AC) AC.suspend(); } else if (AC) AC.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); popShown = false; if (AC) AC.suspend(); } else { if (AC) AC.resume(); refreshTitle(); setTimeout(maybeWheelPop, 400); } });
 
 // Titel: letters gekleurd als de menigte
 document.querySelectorAll('.mark').forEach(mk => mk.querySelectorAll('span').forEach((s, i, all) => {
@@ -2998,7 +3064,7 @@ $('bestTitle').textContent = S.best;
 applyLang();
 refreshTitle();
 syncSound();
-if (!save.lang || !save.name) showOnboard();
+if (!save.lang || !save.name) showOnboard(); else setTimeout(maybeWheelPop, 700);
 flushPending();
 if (navigator.onLine) loadAds(); else addEventListener('online', loadAds, { once: true });
 
