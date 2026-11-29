@@ -1621,6 +1621,7 @@ function gameOver() {
     $('raceNote').textContent = 'Dagrace: je beste score vandaag is ' + save.race.best;
   }
   submitScore(S.mode, S.coins);
+  if (online() && !save.name && !save.namePrompted && S.coins > 0) { save.namePrompted = true; persist(); setTimeout(() => toast('Kies een naam bij Scores om op het scorebord te komen'), 2600); }
   const dres = applyDaily({ coins: S.coins, t: S.t, dist: S.dist / 40, trap: S.run.trap, gold: S.run.gold, chest: S.chests, missions: S.misDone, gems: S.run.gems });
   renderDaily('dailyOver', 'streakOver');
   if (dres.doneNow) {
@@ -1822,8 +1823,8 @@ function daySeed() { let h = 2166136261; for (const ch of 'race-' + dayKey()) h 
 /* ---------- Scorebord met iedereen (Supabase) ----------
    Vul hieronder de Project URL en de publishable (anon) key in. Die zijn bedoeld om openbaar in een app te staan;
    de database staat via Row Level Security alleen lezen en toevoegen toe. */
-const SUPA_URL = '';
-const SUPA_KEY = '';
+const SUPA_URL = 'https://hfuntebbmogvdgwrwjjy.supabase.co';
+const SUPA_KEY = 'sb_publishable_2EtSmjvD4b2jROWpe1r_OA_U7AFISp1';
 const online = () => !!(SUPA_URL && SUPA_KEY);
 if (!save.pid) { save.pid = 'p' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); persist(); }
 async function submitScore(mode, score) {

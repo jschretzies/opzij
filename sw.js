@@ -1,6 +1,6 @@
 // Zorgt dat Opzij! ook zonder internet werkt.
 // Verhoog VERSIE bij elke nieuwe uitgave, dan haalt de telefoon de nieuwe versie op.
-const VERSIE = 'opzij-v7';
+const VERSIE = 'opzij-v8';
 const BESTANDEN = [
   './',
   './index.html',
