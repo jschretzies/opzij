@@ -1,6 +1,7 @@
-// Zorgt dat Opzij! ook zonder internet werkt.
+// Zorgt dat Move! ook zonder internet werkt, ook de lettertypes.
 // Verhoog VERSIE bij elke nieuwe uitgave, dan haalt de telefoon de nieuwe versie op.
-const VERSIE = 'opzij-v9';
+const VERSIE = 'move-v10';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&display=swap';
 const BESTANDEN = [
   './',
   './index.html',
@@ -11,7 +12,17 @@ const BESTANDEN = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSIE).then(c => c.addAll(BESTANDEN)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSIE).then(async c => {
+    await c.addAll(BESTANDEN);
+    // lettertypes meteen bewaren, zodat het spel in het vliegtuig hetzelfde oogt
+    try {
+      const r = await fetch(FONT_CSS);
+      const css = await r.clone().text();
+      await c.put(FONT_CSS, r);
+      const urls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map(x => x[1]);
+      await Promise.all(urls.map(u => fetch(u, { mode: 'cors' }).then(fr => c.put(u, fr)).catch(() => {})));
+    } catch (err) {}
+  }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

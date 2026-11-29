@@ -1,4 +1,4 @@
-# Opzij!
+# Move!
 
 Een telefoonspel met één joystick. Loop door een eindeloze witte menigte die voor je opzij stapt, pak verstopte munten, vang het goudpoppetje en ontwijk grijpers, valkuilen, spijkers en zwaaiarmen.
 

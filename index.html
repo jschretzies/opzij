@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Opzij!">
+<meta name="apple-mobile-web-app-title" content="Move!">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Opzij!</title>
+<title>Move!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -212,6 +212,96 @@ h3{font-family:var(--display);font-weight:800;font-size:20px;margin:4px 0 -10px}
 .sticker small{font-size:11.5px;color:var(--ink-soft)}
 .sticker.locked canvas{opacity:.18;filter:grayscale(1)}
 .sticker.locked b{color:var(--ink-soft)}
+
+/* Lobby: munten en naam bovenin, logo, grote speelknop, dagrace-kaartje, tabbalk onderin */
+.lobby{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+.lobby .inner{gap:16px}
+.lobby-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top-right{display:flex;align-items:center;gap:8px;min-width:0}
+.wallet-chip{display:flex;align-items:center;gap:7px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px 6px 7px;font-family:var(--display);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer}
+.wallet-chip .coin-dot,.wallet .coin-dot{width:18px;height:18px;box-shadow:inset 0 0 0 3px #e29a00}
+.name-chip{display:flex;align-items:center;gap:7px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 13px 4px 4px;font-family:var(--body);font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;min-width:0;max-width:160px}
+.name-chip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--ink);flex:none;position:relative}
+.avatar::before,.avatar::after{content:"";position:absolute;top:10px;width:4px;height:4px;border-radius:50%;background:#fff}
+.avatar::before{left:8px}.avatar::after{right:8px}
+.hero{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding-top:4px}
+.lobby .mark{font-size:clamp(88px,32vw,156px);margin:0}
+.recordline{margin:0;font-weight:600;color:var(--ink-soft);font-size:15px;display:flex;align-items:baseline;gap:8px}
+.recordline b{font-family:var(--display);color:var(--ink);font-size:21px;font-variant-numeric:tabular-nums}
+.playbtn{display:flex;align-items:center;justify-content:center;gap:12px;font-size:27px;padding:20px;border-radius:22px}
+.playbtn svg{width:22px;height:22px}
+.race-ticket{--tc:#3d7bff;display:grid;grid-template-columns:1fr 92px;gap:14px;align-items:center;text-align:left;border:0;border-radius:18px;padding:14px 14px 14px 16px;cursor:pointer;color:var(--ink);font-family:var(--body);
+  background:#eef3ff;background:color-mix(in srgb,var(--tc) 13%,#fff);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 45%,#fff);position:relative}
+.race-ticket::after{content:"";position:absolute;right:106px;top:12px;bottom:12px;border-left:2px dashed color-mix(in srgb,var(--tc) 40%,#fff)}
+.race-ticket:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.race-ticket.done{filter:saturate(.35)}
+.ticket-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ticket-main small{font-weight:700;font-size:12.5px;color:color-mix(in srgb,var(--tc) 65%,var(--ink))}
+.ticket-main b{font-family:var(--display);font-weight:800;font-size:23px;line-height:1.05}
+.ticket-main span{font-size:13px;color:var(--ink-soft);line-height:1.3}
+.ticket-side{display:flex;flex-direction:column;align-items:center;gap:7px}
+.tpips{display:flex;gap:6px}
+.tpips i{width:13px;height:13px;border-radius:50%;background:var(--tc)}
+.tpips i.used{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 50%,#fff)}
+.ticket-side small{font-size:12px;font-weight:700;text-align:center;line-height:1.25;white-space:pre-line}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.97);border-top:1.5px solid var(--line);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 6px) max(8px,env(safe-area-inset-left,0px));z-index:2}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-family:var(--body);font-weight:700;font-size:12px;color:var(--ink);cursor:pointer;border-radius:12px}
+.tabbar svg{width:25px;height:25px}
+.tabbar button:active{background:var(--line)}
+.tabbar button:focus-visible{outline:3px solid var(--violet)}
+@media (max-height:700px){.lobby .mark{font-size:clamp(70px,24vw,110px)}.playbtn{padding:16px}}
+/* Sub-schermen met terugknop bovenin */
+.subbar{display:flex;align-items:center;gap:12px}
+.subbar h2{font-size:clamp(32px,10vw,46px);margin:0;flex:1;min-width:0}
+.backbtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none;padding:0}
+.backbtn svg{width:22px;height:22px}
+.backbtn:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.subbar .wallet{padding-bottom:0;font-size:22px}
+.helpblock{display:flex;flex-direction:column;gap:6px}
+.helpblock h3{margin:0}
+.helpblock p{margin:0;font-size:15.5px;line-height:1.5;max-width:42ch}
+/* Eerste start */
+.onboard .inner{justify-content:center;gap:28px}
+.mark.small{font-size:clamp(64px,22vw,110px)}
+.obstep{display:flex;flex-direction:column;gap:16px}
+.onboard h2{font-size:clamp(30px,9vw,42px);margin:0}
+.onboard h2 .sub{display:block;font-family:var(--body);font-weight:600;font-size:16px;color:var(--ink-soft);margin-top:8px;letter-spacing:0}
+.langs{display:grid;gap:10px}
+.langbtn{display:flex;justify-content:space-between;align-items:center;border:2.5px solid var(--line);background:#fff;border-radius:18px;padding:18px 20px;font-family:var(--display);font-weight:800;font-size:23px;color:var(--ink);cursor:pointer}
+.langbtn small{font-family:var(--body);font-weight:700;font-size:14px;color:var(--ink-soft)}
+.langbtn:hover,.langbtn:focus-visible{border-color:var(--ink);outline:none}
+.obform input{font:inherit;font-size:20px;padding:14px 16px;border:2.5px solid var(--line);border-radius:16px;-webkit-user-select:text;user-select:text;min-width:0}
+.obform input:focus{outline:none;border-color:var(--ink)}
+.obform small,.setrow small{color:var(--red);min-height:1.2em;font-weight:600;font-size:13px}
+/* Instellingen */
+.setlist{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.setrow{background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:0;font-family:var(--body);font-weight:600;font-size:16px;color:var(--ink);text-align:left;width:100%;margin:0}
+button.setrow{cursor:pointer}
+.setrow.col{flex-direction:column;align-items:stretch;gap:8px}
+.switch{width:46px;height:28px;border-radius:999px;background:#22c08a;position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(27,29,41,.25)}
+.setrow.off .switch{background:var(--line)}
+.setrow.off .switch::after{right:auto;left:3px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 14px;font-weight:800;font-family:var(--body);font-size:14px;color:var(--ink-soft);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink)}
+/* Verder spelen en reclame */
+.inner.centered{justify-content:center;align-items:center;text-align:center}
+.inner.centered .lede{max-width:30ch}
+.actions.wide{width:100%}
+.ring{position:relative;width:120px;height:120px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring b{font-family:var(--display);font-size:46px;font-variant-numeric:tabular-nums}
+.screen.adplay{background:#1b1d29;color:#fff}
+.adplay small{font-weight:700;color:#aeb3c7;font-size:14px}
+.adplay b{font-family:var(--display);font-size:72px;line-height:1;font-variant-numeric:tabular-nums}
+.adplay p{color:#c9cddb;max-width:30ch;margin:0}
+.adoffer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:12px 14px;background:#fff6dc;box-shadow:inset 0 0 0 2px #ffd56b}
+.adoffer b{display:block;font-family:var(--display);font-size:17px}
+.adoffer small{color:var(--ink-soft);font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
 @media (min-height:760px){.legend{gap:16px 18px}}
 @media (prefers-reduced-motion:reduce){.btn,#combo{transition:none}}
 </style>
@@ -224,117 +314,170 @@ h3{font-family:var(--display);font-weight:800;font-size:20px;margin:4px 0 -10px}
 <div id="hud" hidden>
   <div class="score">
     <div class="coins"><span class="coin-dot"></span><span id="coinN">0</span></div>
-    <div class="timer" aria-label="Overleefde tijd"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M9.5 2.5h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="timeN">0:00</span></div>
+    <div class="timer" aria-label="Overleefde tijd" data-ta><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M9.5 2.5h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="timeN">0:00</span></div>
     <div id="combo" hidden>x2</div>
   </div>
   <div class="mid">
-    <div id="pieces" aria-label="Puzzelstukjes"><i></i><i></i><i></i><i></i></div>
+    <div id="pieces" aria-label="Puzzelstukjes" data-ta><i></i><i></i><i></i><i></i></div>
     <div id="mission" hidden><i id="missionDot"></i><span id="missionText"></span><b id="missionProg"></b></div>
     <div id="eventPill" hidden></div>
     <div id="power" hidden><canvas id="powerIcon" width="44" height="44" style="width:22px;height:22px"></canvas><span id="powerName"></span><span class="bar"><b id="powerBar"></b></span></div>
   </div>
-  <button id="pauseBtn" aria-label="Pauze"><span><i></i><i></i></span></button>
+  <button id="pauseBtn" aria-label="Pauze" data-ta><span><i></i><i></i></span></button>
 </div>
-<div id="hint" hidden>Zet je duim ergens neer en sleep om te lopen</div>
+<div id="hint" hidden data-t>Zet je duim ergens neer en sleep om te lopen</div>
 <div id="toast" hidden></div>
 
-<section id="title" class="screen">
+<section id="onboard" class="screen onboard" hidden>
   <div class="inner">
-    <div class="title-top">
-      <h1 class="mark" aria-label="Opzij!"><span>O</span><span>p</span><span>z</span><span>i</span><span>j</span><span>!</span></h1>
-      <div class="icon-toggles">
-        <button id="helpBtn" class="iconbtn" aria-label="Hoe werkt het?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9v.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg></button>
-        <button id="soundBtnT" class="iconbtn" aria-label="Geluid aan of uit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
-        <button id="musicBtnT" class="iconbtn" aria-label="Muziek aan of uit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="17.5" cy="15.5" r="2.8" fill="currentColor"/></svg></button>
+    <div class="mark small" aria-hidden="true"><span>M</span><span>o</span><span>v</span><span>e</span><span>!</span></div>
+    <div id="obLang" class="obstep">
+      <h2>Kies je taal<span class="sub">Choose your language</span></h2>
+      <div class="langs">
+        <button class="langbtn" data-pick="nl"><b>Nederlands</b><small>NL</small></button>
+        <button class="langbtn" data-pick="en"><b>English</b><small>EN</small></button>
       </div>
     </div>
-    <p class="lede">Iedereen stapt voor je opzij. Pak de verstopte munten en ontwijk grijpers en vallen.</p>
+    <form id="obName" class="obstep obform" hidden>
+      <h2 data-t>Hoe heet je?</h2>
+      <p class="lede" data-t>Je naam staat op het scorebord. Je kunt hem later aanpassen bij Instellingen.</p>
+      <input id="obInput" maxlength="14" autocomplete="off" placeholder="Jouw naam" data-tp aria-label="Gebruikersnaam" data-ta>
+      <small id="obErr"></small>
+      <button class="btn primary" type="submit" data-t>Start</button>
+    </form>
+  </div>
+</section>
+
+<section id="title" class="screen lobby">
+  <div class="inner">
+    <header class="lobby-top">
+      <button id="shopBtn" class="wallet-chip" aria-label="Spaarpot" data-ta><span class="coin-dot"></span><b id="bankTitle">0</b></button>
+      <div class="top-right">
+        <button id="profileBtn" class="name-chip"><span class="avatar"></span><span id="nameChip">Speler</span></button>
+        <button id="settingsBtn" class="iconbtn" aria-label="Instellingen" data-ta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="15.5" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9.5" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+      </div>
+    </header>
+    <div class="hero">
+      <h1 class="mark" aria-label="Move!"><span>M</span><span>o</span><span>v</span><span>e</span><span>!</span></h1>
+      <p class="recordline"><span data-t>Record</span><b id="bestTitle">0</b></p>
+    </div>
+    <button id="playBtn" class="btn primary playbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><span data-t>Spelen</span></button>
+    <button id="raceBtn" class="race-ticket">
+      <span class="ticket-main"><small data-t>Dagrace van vandaag</small><b id="raceTheme">Klassieke race</b><span id="raceDesc"></span></span>
+      <span class="ticket-side"><span class="tpips" id="racePips"><i></i><i></i><i></i></span><small id="raceSub"></small></span>
+    </button>
     <div class="daily">
-      <div class="daily-head"><b>Uitdagingen van vandaag</b><span id="streakTitle"></span></div>
+      <div class="daily-head"><b data-t>Uitdagingen van vandaag</b><span id="streakTitle"></span></div>
       <ul class="dlist" id="dailyTitle"></ul>
     </div>
-    <div class="grow"></div>
-    <div class="actions">
-      <div class="record"><span>Jouw record</span><b id="bestTitle">0</b></div>
-      <button id="playBtn" class="btn primary">Spelen</button>
-      <div class="row2">
-        <button id="raceBtn" class="btn stack"><span>Dagrace</span><small id="raceSub">Elke dag dezelfde wereld</small></button>
-        <button id="albumBtn" class="btn stack"><span>Album</span><small id="albumSub">0 / 24 stickers</small></button>
-      </div>
-      <div class="row2">
-        <button id="shopBtn" class="btn shopbtn"><span>Winkel</span><span class="wallet-sm"><span class="coin-dot"></span><span id="bankTitle">0</span></span></button>
-        <button id="scoresBtn" class="btn">Scores</button>
-      </div>
+  </div>
+  <nav class="tabbar" aria-label="Menu" data-ta>
+    <button id="shopTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t>Winkel</span></button>
+    <button id="albumBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8.2l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="currentColor"/></svg><span data-t>Album</span></button>
+    <button id="scoresBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5M12 14v3.5M8.5 20h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-t>Scores</span></button>
+    <button id="helpBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9v.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg><span data-t>Uitleg</span></button>
+  </nav>
+</section>
+
+<section id="settings" class="screen" hidden>
+  <div class="inner">
+    <header class="subbar"><button id="settingsBack" class="backbtn" aria-label="Terug" data-ta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t>Instellingen</h2></header>
+    <div class="setlist">
+      <form id="setName" class="setrow col">
+        <label for="setNameInput" data-t>Gebruikersnaam</label>
+        <div class="namerow"><input id="setNameInput" maxlength="14" autocomplete="off"><button class="btn primary small" type="submit" data-t>Opslaan</button></div>
+        <small id="setNameErr"></small>
+      </form>
+      <div class="setrow"><span data-t>Taal</span><div class="seg"><button data-lang="nl">NL</button><button data-lang="en">EN</button></div></div>
+      <button class="setrow" id="soundBtnT"><span data-t>Geluidseffecten</span><i class="switch"></i></button>
+      <button class="setrow" id="musicBtnT"><span data-t>Muziek</span><i class="switch"></i></button>
     </div>
   </div>
 </section>
 
 <section id="help" class="screen" hidden>
   <div class="inner">
-    <h2>Hoe werkt het?</h2>
-    <p class="lede">Zet je duim ergens op het scherm en sleep om te lopen. De menigte stapt opzij, en daaronder ligt van alles verstopt. Elke dag zijn er drie nieuwe uitdagingen. Haal je ze alle drie, dan groeit je reeks en krijg je een bonus van 100 munten per dag op rij (tot 700).</p>
-    <p class="lede"><b>Dagrace:</b> elke dag een vaste wereld, voor iedereen dezelfde. Je beste score van de dag telt. <b>Events:</b> af en toe een stormloop (rennende menigte die je wegduwt), muntenregen of black-out. <b>Album:</b> heel soms ligt er een sticker tussen de mensen. Een volle set van 6 levert 3000 munten op.</p>
-    <p class="lede"><b>Score:</b> als je af bent krijg je punten. Elke munt is 4 punten, elke seconde die je overleeft 3 punten, en elke gehaalde missie 60 punten. Je score telt voor je record en het scorebord; je munten gaan naar je spaarpot.</p>
+    <header class="subbar"><button id="helpBack" class="backbtn" aria-label="Terug" data-ta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t>Uitleg</h2></header>
+    <section class="helpblock"><h3 data-t>Zo speel je</h3><p data-t>Zet je duim ergens op het scherm en sleep. De menigte stapt voor je opzij en daaronder ligt van alles verstopt. Ontwijk grijpers en vallen.</p></section>
+    <section class="helpblock"><h3 data-t>Score</h3><p data-t>Als je af bent krijg je punten: elke munt 4, elke seconde die je overleeft 3 en elke gehaalde missie 60. Je munten gaan naar je spaarpot voor de winkel.</p></section>
+    <section class="helpblock"><h3 data-t>Dagrace</h3><p data-t>Elke dag een nieuwe wereld met een eigen thema, voor iedereen dezelfde. Je hebt 3 pogingen; je beste telt voor het scorebord van vandaag.</p></section>
+    <section class="helpblock"><h3 data-t>Uitdagingen en reeks</h3><p data-t>Elke dag drie uitdagingen. Haal je ze alle drie, dan groeit je reeks: 100 bonusmunten per dag op rij, tot 700.</p></section>
+    <section class="helpblock"><h3 data-t>Events en album</h3><p data-t>Af en toe komt er een stormloop, muntenregen of black-out. Heel soms ligt er een sticker tussen de mensen; een volle set van 6 levert 3000 munten op.</p></section>
+    <section class="helpblock"><h3 data-t>Wat is wat</h3>
     <ul class="legend">
-      <li><canvas data-icon="coin" width="72" height="72"></canvas><div><b>Munt</b><small>1 munt</small></div></li>
-      <li><canvas data-icon="gem" width="72" height="72"></canvas><div><b>Diamant</b><small>5 munten waard</small></div></li>
-      <li><canvas data-icon="puzzle" width="72" height="72"></canvas><div><b>Puzzelstuk</b><small>Vier stuks: een schatkist met 25 munten</small></div></li>
-      <li><canvas data-icon="magnet" width="72" height="72"></canvas><div><b>Magneet</b><small>Trekt munten naar je toe</small></div></li>
-      <li><canvas data-icon="shield" width="72" height="72"></canvas><div><b>Schild</b><small>Eén keer gegrepen worden mag</small></div></li>
-      <li><canvas data-icon="sprint" width="72" height="72"></canvas><div><b>Sprint</b><small>Even veel sneller</small></div></li>
-      <li><canvas data-icon="horn" width="72" height="72"></canvas><div><b>Toeter</b><small>Iedereen vliegt opzij, grijpers staan stil</small></div></li>
-      <li><canvas data-icon="grabber" width="72" height="72"></canvas><div><b>Grijper</b><small>Gaat niet opzij. Raakt hij je, dan ben je af</small></div></li>
-      <li><canvas data-icon="sneak" width="72" height="72"></canvas><div><b>Sluiper</b><small>Grijper in vermomming. Let op rode wenkbrauwen</small></div></li>
-      <li><canvas data-icon="gold" width="72" height="72"></canvas><div><b>Goudpoppetje</b><small>Rent weg en laat munten vallen. Vangen: 15 munten</small></div></li>
-      <li><canvas data-icon="pit" width="72" height="72"></canvas><div><b>Valkuil</b><small>Erin vallen is af. Lok grijpers erin: 5 munten</small></div></li>
-      <li><canvas data-icon="spike" width="72" height="72"></canvas><div><b>Spijkers en zwaaiarm</b><small>Wacht tot de spijkers zakken, ontwijk de arm</small></div></li>
-    </ul>
-    <div class="grow"></div>
-    <div class="actions"><button id="helpBack" class="btn primary">Terug</button></div>
+      <li><canvas data-icon="coin" width="72" height="72"></canvas><div><b data-t>Munt</b><small data-t>1 munt</small></div></li>
+      <li><canvas data-icon="gem" width="72" height="72"></canvas><div><b data-t>Diamant</b><small data-t>5 munten waard</small></div></li>
+      <li><canvas data-icon="puzzle" width="72" height="72"></canvas><div><b data-t>Puzzelstuk</b><small data-t>Vier stuks: een schatkist met 25 munten</small></div></li>
+      <li><canvas data-icon="magnet" width="72" height="72"></canvas><div><b data-t>Magneet</b><small data-t>Trekt munten naar je toe</small></div></li>
+      <li><canvas data-icon="shield" width="72" height="72"></canvas><div><b data-t>Schild</b><small data-t>Eén keer gegrepen worden mag</small></div></li>
+      <li><canvas data-icon="sprint" width="72" height="72"></canvas><div><b data-t>Sprint</b><small data-t>Even veel sneller</small></div></li>
+      <li><canvas data-icon="horn" width="72" height="72"></canvas><div><b data-t>Toeter</b><small data-t>Iedereen vliegt opzij, grijpers staan stil</small></div></li>
+      <li><canvas data-icon="grabber" width="72" height="72"></canvas><div><b data-t>Grijper</b><small data-t>Gaat niet opzij. Raakt hij je, dan ben je af</small></div></li>
+      <li><canvas data-icon="sneak" width="72" height="72"></canvas><div><b data-t>Sluiper</b><small data-t>Grijper in vermomming. Let op rode wenkbrauwen</small></div></li>
+      <li><canvas data-icon="gold" width="72" height="72"></canvas><div><b data-t>Goudpoppetje</b><small data-t>Rent weg en laat munten vallen. Vangen: 15 munten</small></div></li>
+      <li><canvas data-icon="pit" width="72" height="72"></canvas><div><b data-t>Valkuil</b><small data-t>Erin vallen is af. Lok grijpers erin: 5 munten</small></div></li>
+      <li><canvas data-icon="spike" width="72" height="72"></canvas><div><b data-t>Spijkers en zwaaiarm</b><small data-t>Wacht tot de spijkers zakken, ontwijk de arm</small></div></li>
+    </ul></section>
   </div>
 </section>
 
 <section id="album" class="screen" hidden>
   <div class="inner">
-    <div class="shop-head"><h2>Album</h2><div class="wallet"><b id="albumCount">0 / 24</b></div></div>
+    <header class="subbar"><button id="albumBack" class="backbtn" aria-label="Terug" data-ta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t>Album</h2><div class="wallet"><b id="albumCount">0 / 24</b></div></header>
     <div id="albumSets"></div>
-    <div class="grow"></div>
-    <div class="actions"><button id="albumBack" class="btn primary">Terug</button></div>
   </div>
 </section>
 
 <section id="scores" class="screen" hidden>
   <div class="inner">
-    <h2>Scores</h2>
+    <header class="subbar"><button id="scoresBack" class="backbtn" aria-label="Terug" data-ta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t>Scores</h2></header>
     <div class="tabs" role="tablist">
-      <button id="tabRace" class="tab" role="tab">Dagrace</button>
-      <button id="tabAll" class="tab" role="tab">Iedereen</button>
-      <button id="tabMine" class="tab" role="tab">Mijn potjes</button>
+      <button id="tabRace" class="tab" role="tab" data-t>Dagrace</button>
+      <button id="tabAll" class="tab" role="tab" data-t>Iedereen</button>
+      <button id="tabMine" class="tab" role="tab" data-t>Mijn potjes</button>
     </div>
     <form id="nameForm" class="nameform" hidden>
-      <label for="nameInput">Kies een naam voor het scorebord</label>
-      <div class="namerow"><input id="nameInput" maxlength="14" autocomplete="off" placeholder="Bijv. Job"><button class="btn primary small" type="submit">Opslaan</button></div>
+      <label for="nameInput" data-t>Gebruikersnaam</label>
+      <div class="namerow"><input id="nameInput" maxlength="14" autocomplete="off"><button class="btn primary small" type="submit" data-t>Opslaan</button></div>
       <small id="nameErr"></small>
     </form>
     <ol id="scoreList" class="scorelist"></ol>
-    <p class="note" id="scoreNote">Je beste 10 potjes op deze telefoon.</p>
-    <div class="grow"></div>
-    <div class="actions"><button id="scoresBack" class="btn primary">Terug</button></div>
+    <p class="note" id="scoreNote"></p>
   </div>
 </section>
 
 <section id="pause" class="screen" hidden>
   <div class="inner">
-    <h2>Pauze</h2>
+    <h2 data-t>Pauze</h2>
     <div class="big"><span class="coin-dot"></span><span id="pauseCoins">0</span></div>
-    <p class="pausetime">Overleefd <b id="pauseTime">0:00</b>, score tot nu toe <b id="pauseScore">0</b></p>
+    <p class="pausetime"><span data-t>Overleefd</span> <b id="pauseTime">0:00</b><br><span data-t>Score tot nu toe</span> <b id="pauseScore">0</b></p>
     <div class="grow"></div>
     <div class="actions">
-      <button id="resumeBtn" class="btn primary">Doorgaan</button>
-      <button id="restartBtn" class="btn">Opnieuw beginnen</button>
+      <button id="resumeBtn" class="btn primary" data-t>Doorgaan</button>
+      <button id="restartBtn" class="btn" data-t>Opnieuw beginnen</button>
       <div class="toggles"><button id="soundBtn" class="btn quiet small">Geluid: aan</button><button id="musicBtn" class="btn quiet small">Muziek: aan</button></div>
-      <button id="quitBtn" class="btn quiet">Stoppen</button>
+      <button id="quitBtn" class="btn quiet" data-t>Stoppen</button>
     </div>
+  </div>
+</section>
+
+<section id="cont" class="screen" hidden>
+  <div class="inner centered">
+    <h2 data-t>Verder spelen?</h2>
+    <p class="lede" data-t>Bekijk een korte reclame en ga verder waar je was.</p>
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="#e6e8f0" stroke-width="8"/><circle id="contArc" cx="60" cy="60" r="54" fill="none" stroke="#1b1d29" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><b id="contCount">5</b></div>
+    <div class="actions wide">
+      <button id="contAd" class="btn primary" data-t>Bekijk reclame</button>
+      <button id="contNo" class="btn quiet" data-t>Nee, bedankt</button>
+    </div>
+  </div>
+</section>
+
+<section id="adplay" class="screen adplay" hidden>
+  <div class="inner centered">
+    <small data-t>Advertentie</small>
+    <b id="adCount">5</b>
+    <p data-t>Hier komt straks een echte reclame.</p>
   </div>
 </section>
 
@@ -342,37 +485,39 @@ h3{font-family:var(--display);font-weight:800;font-size:20px;margin:4px 0 -10px}
   <div class="inner">
     <h2 id="overTitle">Gegrepen!</h2>
     <div class="big"><span id="overScore">0</span></div>
-    <small class="biglabel">punten</small>
-    <span id="newBest" hidden>Nieuw record</span>
+    <small class="biglabel" data-t>punten</small>
+    <span id="newBest" hidden data-t>Nieuw record</span>
     <span id="raceNote" hidden></span>
     <div class="breakdown">
-      <div><span>Munten <b id="bdC1">0</b> × 4</span><b id="bdC">0</b></div>
-      <div><span>Overleefd <b id="bdT1">0:00</b> × 3 per seconde</span><b id="bdT">0</b></div>
-      <div><span>Missies <b id="bdM1">0</b> × 60</span><b id="bdM">0</b></div>
+      <div><span><span data-t>Munten</span> <b id="bdC1">0</b> × 4</span><b id="bdC">0</b></div>
+      <div><span><span data-t>Overleefd</span> <b id="bdT1">0:00</b> <span data-t>× 3 per seconde</span></span><b id="bdT">0</b></div>
+      <div><span><span data-t>Missies</span> <b id="bdM1">0</b> × 60</span><b id="bdM">0</b></div>
     </div>
-    <div class="record"><span>Jouw record</span><b id="bestOver">0</b></div>
-    <div class="record"><span>In je spaarpot</span><b><span id="overAdd" class="add">+0</span><span id="overBank">0</span></b></div>
+    <div id="adOffer" class="adoffer" hidden>
+      <div><b data-t>Verdubbel je munten</b><small id="adOfferSub"></small></div>
+      <button id="adOfferBtn" class="btn primary small" data-t>Bekijk reclame</button>
+    </div>
+    <div class="record"><span data-t>Jouw record</span><b id="bestOver">0</b></div>
+    <div class="record"><span data-t>In je spaarpot</span><b><span id="overAdd" class="add">+0</span><span id="overBank">0</span></b></div>
     <div class="daily">
-      <div class="daily-head"><b>Uitdagingen van vandaag</b><span id="streakOver"></span></div>
+      <div class="daily-head"><b data-t>Uitdagingen van vandaag</b><span id="streakOver"></span></div>
       <ul class="dlist" id="dailyOver"></ul>
     </div>
     <div class="grow"></div>
     <div class="actions">
       <button id="againBtn" class="btn primary">Opnieuw</button>
-      <div class="row2"><button id="overShop" class="btn">Winkel</button><button id="menuBtn" class="btn">Menu</button></div>
+      <div class="row2"><button id="overShop" class="btn" data-t>Winkel</button><button id="menuBtn" class="btn" data-t>Menu</button></div>
     </div>
   </div>
 </section>
 
 <section id="shop" class="screen" hidden>
   <div class="inner">
-    <div class="shop-head"><h2>Winkel</h2><div class="wallet" aria-label="Spaarpot"><span class="coin-dot"></span><b id="bankN">0</b></div></div>
-    <h3>Verbeteringen</h3>
+    <header class="subbar"><button id="shopBack" class="backbtn" aria-label="Terug" data-ta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t>Winkel</h2><div class="wallet" aria-label="Spaarpot" data-ta><span class="coin-dot"></span><b id="bankN">0</b></div></header>
+    <h3 data-t>Verbeteringen</h3>
     <ul id="upList" class="shoplist"></ul>
-    <h3>Uiterlijk</h3>
+    <h3 data-t>Uiterlijk</h3>
     <div id="skinGrid" class="skins"></div>
-    <div class="grow"></div>
-    <div class="actions"><button id="shopBack" class="btn primary">Terug</button></div>
   </div>
 </section>
 
@@ -403,6 +548,242 @@ const fmtTime = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2,
 function scoreParts() {
   const sec = Math.floor(S.t), c = S.coins * SCORE.coin, t = sec * SCORE.sec, m = S.misDone * SCORE.mission;
   return { sec, c, t, m, total: c + t + m };
+}
+/* ---------- Taal: Nederlands is de basis, Engels via deze lijst ---------- */
+const EN = {
+"Spelen": "Play",
+"Record": "Best",
+"Dagrace van vandaag": "Today's race",
+"Winkel": "Shop",
+"Album": "Album",
+"Scores": "Scores",
+"Uitleg": "How to play",
+"Instellingen": "Settings",
+"Uitdagingen van vandaag": "Today's challenges",
+"Speler": "Player",
+"Zet je duim ergens neer en sleep om te lopen": "Put your thumb anywhere and drag to move",
+"Terug": "Back",
+"Spaarpot": "Bank",
+"Menu": "Menu",
+"Pauze": "Paused",
+"Doorgaan": "Resume",
+"Opnieuw beginnen": "Restart",
+"Stoppen": "Quit",
+"Overleefd": "Survived",
+"Score tot nu toe": "Score so far",
+"Overleefde tijd": "Time survived",
+"Puzzelstukjes": "Puzzle pieces",
+"punten": "points",
+"Nieuw record": "New best",
+"Munten": "Coins",
+"× 3 per seconde": "× 3 per second",
+"Missies": "Missions",
+"Jouw record": "Your best",
+"In je spaarpot": "In your bank",
+"Opnieuw": "Play again",
+"Verbeteringen": "Upgrades",
+"Uiterlijk": "Looks",
+"Dagrace": "Daily race",
+"Iedereen": "Everyone",
+"Mijn potjes": "My runs",
+"Verder spelen?": "Keep going?",
+"Bekijk een korte reclame en ga verder waar je was.": "Watch a short ad and continue where you left off.",
+"Bekijk reclame": "Watch ad",
+"Nee, bedankt": "No thanks",
+"Advertentie": "Ad",
+"Hier komt straks een echte reclame.": "A real ad will play here soon.",
+"Verdubbel je munten": "Double your coins",
+"+{n} munten extra": "+{n} extra coins",
+"Je bent terug!": "You're back!",
+"Munten verdubbeld: +{n}": "Coins doubled: +{n}",
+"Hoe heet je?": "What's your name?",
+"Je naam staat op het scorebord. Je kunt hem later aanpassen bij Instellingen.": "Your name appears on the scoreboard. You can change it later in Settings.",
+"Start": "Start",
+"Jouw naam": "Your name",
+"Gebruikersnaam": "Username",
+"Opslaan": "Save",
+"Opgeslagen": "Saved",
+"Taal": "Language",
+"Geluidseffecten": "Sound effects",
+"Muziek": "Music",
+"Gebruik 2 tot 14 letters of cijfers.": "Use 2 to 14 letters or numbers.",
+"Zo speel je": "How it works",
+"Zet je duim ergens op het scherm en sleep. De menigte stapt voor je opzij en daaronder ligt van alles verstopt. Ontwijk grijpers en vallen.": "Put your thumb anywhere and drag. The crowd steps aside and all sorts of things are hidden underneath. Dodge grabbers and traps.",
+"Score": "Score",
+"Als je af bent krijg je punten: elke munt 4, elke seconde die je overleeft 3 en elke gehaalde missie 60. Je munten gaan naar je spaarpot voor de winkel.": "When you're out you get points: 4 per coin, 3 per second survived and 60 per mission. Your coins go to your bank for the shop.",
+"Elke dag een nieuwe wereld met een eigen thema, voor iedereen dezelfde. Je hebt 3 pogingen; je beste telt voor het scorebord van vandaag.": "A new world every day with its own theme, the same for everyone. You get 3 tries; your best counts for today's scoreboard.",
+"Uitdagingen en reeks": "Challenges and streak",
+"Elke dag drie uitdagingen. Haal je ze alle drie, dan groeit je reeks: 100 bonusmunten per dag op rij, tot 700.": "Three challenges every day. Finish all three and your streak grows: 100 bonus coins per day in a row, up to 700.",
+"Events en album": "Events and album",
+"Af en toe komt er een stormloop, muntenregen of black-out. Heel soms ligt er een sticker tussen de mensen; een volle set van 6 levert 3000 munten op.": "Now and then a stampede, coin rain or blackout hits. Rarely a sticker hides in the crowd; a full set of 6 earns 3000 coins.",
+"Wat is wat": "What's what",
+"Munt": "Coin",
+"1 munt": "1 coin",
+"Diamant": "Gem",
+"5 munten waard": "Worth 5 coins",
+"Puzzelstuk": "Puzzle piece",
+"Vier stuks: een schatkist met 25 munten": "Four pieces: a chest with 25 coins",
+"Magneet": "Magnet",
+"Trekt munten naar je toe": "Pulls nearby coins to you",
+"Schild": "Shield",
+"Eén keer gegrepen worden mag": "Survive one hit",
+"Sprint": "Sprint",
+"Even veel sneller": "Much faster for a moment",
+"Toeter": "Horn",
+"Iedereen vliegt opzij, grijpers staan stil": "Everyone flies aside, grabbers freeze",
+"Grijper": "Grabber",
+"Gaat niet opzij. Raakt hij je, dan ben je af": "Won't step aside. If it touches you, you're out",
+"Sluiper": "Sneaker",
+"Grijper in vermomming. Let op rode wenkbrauwen": "A grabber in disguise. Watch for red eyebrows",
+"Goudpoppetje": "Gold runner",
+"Rent weg en laat munten vallen. Vangen: 15 munten": "Runs away dropping coins. Catch it: 15 coins",
+"Valkuil": "Pit",
+"Erin vallen is af. Lok grijpers erin: 5 munten": "Fall in and you're out. Lure grabbers in: 5 coins",
+"Spijkers en zwaaiarm": "Spikes and sweeper",
+"Wacht tot de spijkers zakken, ontwijk de arm": "Wait for the spikes to drop, dodge the arm",
+"Schild!": "Shield!",
+"TOET!": "HONK!",
+"Gered!": "Saved!",
+"Volg de pijl!": "Follow the arrow!",
+"Tik {n} {c} poppetjes aan": "Tag {n} {c} people",
+"blauwe": "blue",
+"gele": "yellow",
+"groene": "green",
+"roze": "pink",
+"paarse": "purple",
+"lichtblauwe": "light blue",
+"lichtgroene": "light green",
+"Pak 2 diamanten": "Grab 2 gems",
+"Lok een grijper in een val": "Lure a grabber into a trap",
+"Loop {n} meter": "Walk {n} meters",
+"Pak {n} munten": "Grab {n} coins",
+"Vang het goudpoppetje": "Catch the gold runner",
+"Verdoof een grijper met toeter of schild": "Stun a grabber with a horn or shield",
+"Missie gehaald: +{v} munten": "Mission complete: +{v} coins",
+"Tweede kans!": "Second chance!",
+"Er rent een goudpoppetje rond. Vang het!": "A gold runner is loose. Catch it!",
+"Het goudpoppetje is ontsnapt": "The gold runner got away",
+"Gegrepen!": "Caught!",
+"Gevallen!": "Fell in!",
+"Gespietst!": "Spiked!",
+"Weggemaaid!": "Swept away!",
+"Dagrace: je beste score vandaag is {n}": "Daily race: your best today is {n}",
+"Uitdaging gehaald": "Challenge complete",
+"{n} uitdagingen gehaald": "{n} challenges complete",
+": +{n} munten": ": +{n} coins",
+" (met reeks-bonus)": " (with streak bonus)",
+"Plek {n} in je scores": "#{n} in your runs",
+"Verzamel {n} munten": "Collect {n} coins",
+"Haal {n} munten in één potje": "Get {n} coins in one run",
+"Overleef {n} seconden in één potje": "Survive {n} seconds in one run",
+"Lok {n} grijpers in een val": "Lure {n} grabbers into traps",
+"Vang een goudpoppetje": "Catch a gold runner",
+"Vang {n} goudpoppetjes": "Catch {n} gold runners",
+"Open een schatkist": "Open a chest",
+"Open {n} schatkisten": "Open {n} chests",
+"Haal {n} missies": "Complete {n} missions",
+"Pak {n} diamanten": "Grab {n} gems",
+"Gehaald": "Done",
+"Reeks: 1 dag": "Streak: 1 day",
+"Reeks: {n} dagen": "Streak: {n} days",
+"Haal alle drie voor een reeks": "Finish all three for a streak",
+"Nog geen potjes gespeeld. Je beste 10 komen hier te staan.": "No runs yet. Your best 10 will show up here.",
+"{n} munten": "{n} coins",
+"Je beste 10 potjes op deze telefoon.": "Your best 10 runs on this phone.",
+"Iedereen speelt vandaag dezelfde wereld. Je beste dagrace van vandaag telt.": "Everyone plays the same world today. Your best daily race counts.",
+"De hoogste scores van alle spelers in een normaal potje.": "The top scores of all players in a normal run.",
+"Het scorebord met andere spelers is nog niet gekoppeld.": "The online scoreboard is not connected yet.",
+"Scores ophalen…": "Loading scores…",
+"Nog geen scores. Speel de dagrace en sta als eerste bovenaan.": "No scores yet. Play the daily race and take first place.",
+"Nog geen scores. Speel een potje en sta als eerste bovenaan.": "No scores yet. Play a run and take first place.",
+"Geen verbinding met het scorebord. Probeer het later opnieuw.": "Can't reach the scoreboard. Try again later.",
+"Je bent offline. Het scorebord zie je weer zodra je internet hebt.": "You're offline. The scoreboard is back when you're online.",
+"Nog {n} pogingen": "{n} tries left",
+"Nog 1 poging": "1 try left",
+"Morgen weer": "Back tomorrow",
+"Beste vandaag: {n}": "Best today: {n}",
+"Nog een poging ({n} over)": "Try again ({n} left)",
+"Geen pogingen meer vandaag": "No tries left today",
+"Je pogingen voor vandaag zijn op. Morgen is er een nieuwe race.": "No tries left today. A new race starts tomorrow.",
+"Klassieke race": "Classic race",
+"Een gewone dag op het plein": "An ordinary day on the square",
+"Nachtrace": "Night race",
+"Het is donker, alleen rond jou is licht": "It's dark, only your surroundings are lit",
+"Goudkoorts": "Gold rush",
+"Dubbel zoveel munten en goudpoppetjes": "Twice the coins and gold runners",
+"Stormdag": "Stampede day",
+"De ene stormloop na de andere": "One stampede after another",
+"Vallenpark": "Trap park",
+"Overal vallen": "Traps everywhere",
+"Spitsuur": "Rush hour",
+"Meer en snellere grijpers": "More and faster grabbers",
+"Volle stad": "Packed city",
+"De menigte is extra druk": "The crowd is extra packed",
+"Stormloop": "Stampede",
+"Muntenregen": "Coin rain",
+"Black-out": "Blackout",
+"Stormloop! Ontwijk de rennende menigte": "Stampede! Dodge the running crowd",
+"Muntenregen! Pak wat je kunt": "Coin rain! Grab what you can",
+"Black-out! Let op de rode ogen": "Blackout! Watch for red eyes",
+"Menigte": "Crowd",
+"Gevaar": "Danger",
+"Schatten": "Treasure",
+"Spullen": "Gear",
+"Blauw": "Blue",
+"Geel": "Yellow",
+"Groen": "Green",
+"Roze": "Pink",
+"Paars": "Purple",
+"Regenboog": "Rainbow",
+"Spijkers": "Spikes",
+"Zwaaiarm": "Sweeper",
+"Gouden grijper": "Golden grabber",
+"Schatkist": "Chest",
+"Kroon": "Crown",
+"Hart": "Heart",
+"Superster": "Superstar",
+"Gewoon": "Common",
+"Zeldzaam": "Rare",
+"Legendarisch": "Legendary",
+"Dubbele sticker ({s}): +10 munten": "Duplicate sticker ({s}): +10 coins",
+"Nieuwe sticker: {s}": "New sticker: {s}",
+"Set {s} compleet: +3000 munten in je spaarpot": "{s} set complete: +3000 coins in your bank",
+"Compleet": "Complete",
+"{h} / {t}, vol = 3000 munten": "{h} / {t}, full set = 3000 coins",
+"Snellere schoenen": "Faster shoes",
+"Je loopt 5% sneller per niveau": "5% faster per level",
+"Sterkere magneet": "Stronger magnet",
+"Werkt 2 seconden langer en trekt verder": "Lasts 2 seconds longer and reaches further",
+"Meer vondsten": "More finds",
+"Vaker diamanten en spullen in de menigte": "More gems and items in the crowd",
+"Startschild": "Starting shield",
+"Begin elk potje met een schild": "Start every run with a shield",
+"Tweede kans": "Second chance",
+"Eén keer per potje opnieuw opstaan als je af bent": "Get back up once per run when you're out",
+"Gekocht": "Owned",
+"Max": "Max",
+"{name} kopen voor {p} munten": "Buy {name} for {p} coins",
+"Gekozen": "Selected",
+"Kiezen": "Select",
+"Inkt": "Ink",
+"Nacht": "Night",
+"Mos": "Moss",
+"Pruim": "Plum",
+"Spook": "Ghost",
+"Geluid: {s}": "Sound: {s}",
+"Muziek: {s}": "Music: {s}",
+"aan": "on",
+"uit": "off"
+};
+let LANG = save.lang || ((navigator.language || '').toLowerCase().startsWith('nl') ? 'nl' : 'en');
+function L(t) { return LANG === 'en' && EN[t] !== undefined ? EN[t] : t; }
+function F(t, v) { let r = L(t); for (const k in v) r = r.split('{' + k + '}').join(v[k]); return r; }
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(el => { if (el.dataset.nl === undefined) el.dataset.nl = el.textContent.trim(); el.textContent = L(el.dataset.nl); });
+  document.querySelectorAll('[data-tp]').forEach(el => { if (el.dataset.nlp === undefined) el.dataset.nlp = el.placeholder; el.placeholder = L(el.dataset.nlp); });
+  document.querySelectorAll('[data-ta]').forEach(el => { if (el.dataset.nla === undefined) el.dataset.nla = el.getAttribute('aria-label'); el.setAttribute('aria-label', L(el.dataset.nla)); });
+  document.querySelectorAll('.seg [data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
 }
 const UPGRADES = [
   { id: 'speed', icon: 'sprint', name: 'Snellere schoenen', desc: 'Je loopt 5% sneller per niveau', prices: [2500, 7500, 20000] },
@@ -518,7 +899,7 @@ function scheduleMusic() {
   while (mNext < AC.currentTime + 0.15) { playStep(mStep, mNext - AC.currentTime); mNext += STEP; mStep = (mStep + 1) % 128; }
 }
 function musicLevel() {
-  if (S.state === 'play') { if (S.ev && S.ev.k === 'dark') return 0; return S.danger || S.ev ? 2 : 1; }
+  if (S.state === 'play') { if ((S.ev && S.ev.k === 'dark') || S.theme === 'night') return S.danger ? 2 : 0; return S.danger || S.ev ? 2 : 1; }
   if (S.state === 'paused') return 1;
   return 0;
 }
@@ -697,7 +1078,7 @@ function resize() {
   Z = clamp(Math.min(W, H) / 380, 0.85, 1.7);
   vw = W / Z; vh = H / Z;
   kx = vw / 2 + 360; ky = vh / 2 + 360;
-  const want = Math.round((4 * kx * ky) / 3900);
+  const want = Math.round((4 * kx * ky) / (S.theme === 'crowd' ? 2700 : 3900));
   while (crowd.length < want) crowd.push(makePerson(spawnPoint()));
   if (crowd.length > want) crowd.length = want;
 }
@@ -726,7 +1107,7 @@ function coverWith(x, y, n, initial) {
 function pickType() {
   const piecesOut = items.filter(i => i.type === 'puzzle').length;
   const L = 1 + 0.5 * save.up.luck;
-  const table = [['coin', 72], ['sticker', 0.9 * L], ['gem', 6 * L], ['magnet', 3.5 * L], ['shield', 3.5 * L], ['sprint', 3.5 * L], ['horn', 3.5 * L]];
+  const table = [['coin', S.theme === 'gold' ? 150 : 72], ['sticker', 0.9 * L], ['gem', 6 * L], ['magnet', 3.5 * L], ['shield', 3.5 * L], ['sprint', 3.5 * L], ['horn', 3.5 * L]];
   if (!S.chest && S.pieces + piecesOut < 4) table.push(['puzzle', 6]);
   let sum = 0; table.forEach(t => sum += t[1]);
   let r = rand(sum);
@@ -753,7 +1134,7 @@ function spawnItem(initial) {
 }
 function fillWorld() {
   crowd = []; items = []; grabbers = []; parts = []; texts = []; rings = []; gold = null;
-  const want = Math.round((4 * kx * ky) / 3900);
+  const want = Math.round((4 * kx * ky) / (S.theme === 'crowd' ? 2700 : 3900));
   for (let i = 0; i < want; i++) {
     let p;
     do { p = { x: P.x + rand(-kx, kx), y: P.y + rand(-ky, ky) }; } while (Math.hypot(p.x - P.x, p.y - P.y) < 70 || blocked(p.x, p.y, 10));
@@ -811,7 +1192,7 @@ function chunk(cx, cy) {
     }
   });
   // Vallen
-  const nTrap = r() < 0.3 ? 0 : r() < 0.75 ? 1 : 2;
+  const nTrap = (r() < 0.3 ? 0 : r() < 0.75 ? 1 : 2) + (S.theme === 'traps' ? 2 : 0);
   for (let i = 0; i < nTrap; i++) {
     const k = r();
     if (k < 0.4) place(40, (x, y) => t.push({ k: 'pit', x, y, r: 24 + r() * 14 }));
@@ -956,14 +1337,14 @@ function newMission() {
   let k = opts[(R() * opts.length) | 0];
   if (S.misLast === k) k = k === 'tag' ? 'coins' : 'tag';
   let m;
-  if (k === 'tag') { const ci = (R() * CROWD.length) | 0, n = 4 + Math.min(S.misDone, 4); m = { k, c: CROWD[ci], n, text: 'Tik ' + n + ' ' + COLOR_NAMES[ci] + ' poppetjes aan' }; }
-  else if (k === 'gem') m = { k, n: 2, text: 'Pak 2 diamanten' };
+  if (k === 'tag') { const ci = (R() * CROWD.length) | 0, n = 4 + Math.min(S.misDone, 4); m = { k, c: CROWD[ci], n, text: F('Tik {n} {c} poppetjes aan', { n, c: L(COLOR_NAMES[ci]) }) }; }
+  else if (k === 'gem') m = { k, n: 2, text: L('Pak 2 diamanten') };
   else if (k === 'combo') m = { k, n: 3, text: 'Haal een combo van x3' };
-  else if (k === 'trap') m = { k, n: 1, text: 'Lok een grijper in een val' };
-  else if (k === 'dist') { const n = 120 + S.misDone * 20; m = { k, n, text: 'Loop ' + n + ' meter', d0: S.dist }; }
-  else if (k === 'coins') { const n = 25 + S.misDone * 5; m = { k, n, text: 'Pak ' + n + ' munten' }; }
-  else if (k === 'gold') { m = { k, n: 1, text: 'Vang het goudpoppetje' }; S.goldNext = Math.min(S.goldNext, S.t + 2); }
-  else m = { k: 'stun', n: 1, text: 'Verdoof een grijper met toeter of schild' };
+  else if (k === 'trap') m = { k, n: 1, text: L('Lok een grijper in een val') };
+  else if (k === 'dist') { const n = 120 + S.misDone * 20; m = { k, n, text: F('Loop {n} meter', { n }), d0: S.dist }; }
+  else if (k === 'coins') { const n = 25 + S.misDone * 5; m = { k, n, text: F('Pak {n} munten', { n }) }; }
+  else if (k === 'gold') { m = { k, n: 1, text: L('Vang het goudpoppetje') }; S.goldNext = Math.min(S.goldNext, S.t + 2); }
+  else m = { k: 'stun', n: 1, text: L('Verdoof een grijper met toeter of schild') };
   m.p = 0; S.mis = m; S.misLast = k; updateMission();
 }
 function progress(k, amt, setMax) {
@@ -974,7 +1355,7 @@ function progress(k, amt, setMax) {
 function completeMission() {
   const v = Math.min(10 + S.misDone * 5, 30);
   S.coins += v; S.misDone++; S.mis = null; S.misNext = S.t + 2.5;
-  toast('Missie gehaald: +' + v + ' munten'); sfx.mission(); buzz(30); updateHud(); updateMission();
+  toast(F('Missie gehaald: +{v} munten', { v })); sfx.mission(); buzz(30); updateHud(); updateMission();
 }
 function updateMission() {
   const el = $('mission'), m = S.mis; el.hidden = !m; if (!m) return;
@@ -1029,7 +1410,7 @@ function floatText(x, y, text, col = INK) { texts.push({ x, y, text, col, life: 
 
 /* ---------- Spelverloop ---------- */
 function setPower(type) {
-  if (type === 'shield') { S.shield = true; floatText(P.x, P.y - 46, 'Schild!', '#22c08a'); }
+  if (type === 'shield') { S.shield = true; floatText(P.x, P.y - 46, L('Schild!'), '#22c08a'); }
   else if (type === 'horn') {
     sfx.horn(); rings.push({ x: P.x, y: P.y, r: 10, life: 0.5 }); S.shake = 0.25;
     for (const f of crowd) {
@@ -1042,9 +1423,9 @@ function setPower(type) {
       if (d < 340) { g.dis = null; g.stun = 3.2; g.vx = dx / d * 420; g.vy = dy / d * 420; stunned++; }
     }
     if (stunned) progress('stun', stunned);
-    floatText(P.x, P.y - 46, 'TOET!', '#ff7ac6');
+    floatText(P.x, P.y - 46, L('TOET!'), '#ff7ac6');
     return;
-  } else { S.power = type; S.powerT = powerDur(type); floatText(P.x, P.y - 46, POWER[type].name + '!', INK); }
+  } else { S.power = type; S.powerT = powerDur(type); floatText(P.x, P.y - 46, L(POWER[type].name) + '!', INK); }
   sfx.power();
 }
 function collect(it) {
@@ -1071,7 +1452,7 @@ function spawnChest() {
   const a = rand(TAU), d = rand(650, 850);
   S.chest = { x: P.x + Math.cos(a) * d, y: P.y + Math.sin(a) * d };
   coverWith(S.chest.x, S.chest.y, 9);
-  floatText(P.x, P.y - 50, 'Volg de pijl!', '#8e6cff');
+  floatText(P.x, P.y - 50, L('Volg de pijl!'), '#8e6cff');
   sfx.power();
 }
 function openChest() {
@@ -1088,7 +1469,7 @@ function die(cause = 'grab') {
     P.x -= P.vx * 0.35; P.y -= P.vy * 0.35; P.vx = P.vy = 0;
     for (let i = 0; i < 20 && trapZone(P.x, P.y, 14); i++) P.y -= 30;
     for (const g of grabbers) { const dx = g.x - P.x, dy = g.y - P.y, d = Math.hypot(dx, dy) || 1; if (d < 200) { g.stun = 2.5; g.vx = dx / d * 380; g.vy = dy / d * 380; } }
-    burst(P.x, P.y - 14, '#ff5a7a', 24, 230); toast('Tweede kans!'); sfx.chest(); buzz(40);
+    burst(P.x, P.y - 14, '#ff5a7a', 24, 230); toast(L('Tweede kans!')); sfx.chest(); buzz(40);
     return;
   }
   P.dead = true; S.state = 'dying'; S.deathT = 1.0; S.shake = 0.4; S.cause = cause;
@@ -1130,7 +1511,7 @@ function update(dt) {
       else if (hit && S.invuln <= 0) {
         if (S.shield) {
           S.shield = false; S.invuln = 1.3; sfx.shield(); burst(P.x, P.y - 14, '#22c08a', 18, 220);
-          floatText(P.x, P.y - 46, 'Gered!', '#22c08a'); buzz(30); updateHud();
+          floatText(P.x, P.y - 46, L('Gered!'), '#22c08a'); buzz(30); updateHud();
         } else die(hit);
       }
     }
@@ -1246,10 +1627,10 @@ function update(dt) {
 
   // Grijpers
   if (playing) {
-    const want = S.t < 3 ? 0 : Math.min(1 + Math.floor((S.t - 3) / 11), 12);
+    const want = S.t < 3 ? 0 : Math.min(1 + Math.floor((S.t - 3) / 11), 12) + (S.theme === 'rush' ? 2 : 0);
     if (grabbers.length < want) spawnGrabber();
   }
-  const chaseSp = 140 + Math.min(S.t * 0.7, 62);
+  const chaseSp = 140 + Math.min(S.t * 0.7, 62) + (S.theme === 'rush' ? 12 : 0);
   for (let i = grabbers.length - 1; i >= 0; i--) {
     const g = grabbers[i];
     const dx = P.x - g.x, dy = P.y - g.y, d = Math.hypot(dx, dy) || 0.01;
@@ -1298,7 +1679,7 @@ function update(dt) {
     if (playing && d < 21 && g.stun <= 0 && S.invuln <= 0) {
       if (S.shield) {
         S.shield = false; S.invuln = 1.3; g.stun = 2.5; progress('stun', 1); g.vx = -dx / d * 480; g.vy = -dy / d * 480;
-        sfx.shield(); burst(P.x, P.y - 14, '#22c08a', 18, 220); floatText(P.x, P.y - 46, 'Gered!', '#22c08a'); buzz(30); updateHud();
+        sfx.shield(); burst(P.x, P.y - 14, '#22c08a', 18, 220); floatText(P.x, P.y - 46, L('Gered!'), '#22c08a'); buzz(30); updateHud();
       } else die();
     }
     if (outKeep(g.x, g.y, 200)) grabbers.splice(i, 1);
@@ -1308,7 +1689,7 @@ function update(dt) {
   if (playing && !gold && S.t > S.goldNext) {
     const p = spawnPoint(420);
     gold = { x: p.x, y: p.y, vx: 0, vy: 0, life: 22, drop: 0, wph: 0, lx: 0, ly: 0.5, flee: false };
-    toast('Er rent een goudpoppetje rond. Vang het!'); sfx.goldAppear(); S.goldNext = S.t + rand(26, 36);
+    toast(L('Er rent een goudpoppetje rond. Vang het!')); sfx.goldAppear(); S.goldNext = S.t + (S.theme === 'gold' ? rand(10, 14) : rand(26, 36));
   }
   if (gold) {
     const g = gold, dx = g.x - P.x, dy = g.y - P.y, d = Math.hypot(dx, dy) || 0.01;
@@ -1341,7 +1722,7 @@ function update(dt) {
       S.coins += v; burst(g.x, g.y - 16, GOLD, 34, 240, 4); floatText(g.x, g.y - 44, '+' + v, '#c98a00');
       sfx.chest(); buzz(40); gold = null; progress('gold', 1); S.run.gold++; updateHud();
     } else if (g.life <= 0 || outKeep(g.x, g.y, 300)) {
-      if (playing && g.life <= 0) toast('Het goudpoppetje is ontsnapt');
+      if (playing && g.life <= 0) toast(L('Het goudpoppetje is ontsnapt'));
       gold = null;
     }
   }
@@ -1360,7 +1741,7 @@ function update(dt) {
     if (!S.ev && S.t > S.evNext) startEvent();
     if (S.ev) {
       const ev = S.ev; ev.t -= dt;
-      $('eventPill').textContent = EVENTS[ev.k].name + ' ' + Math.ceil(ev.t);
+      $('eventPill').textContent = L(EVENTS[ev.k].name) + ' ' + Math.ceil(ev.t);
       if (ev.k === 'storm') {
         ev.spawn -= dt;
         if (ev.spawn <= 0 && ev.t > 1.2) {
@@ -1402,14 +1783,14 @@ function update(dt) {
 
   if (S.combo > 1 && S.time - S.lastCoin > comboWin()) { S.combo = 1; updateHud(); }
   if (playing) { const pv = $('powerBar'); if (S.power) pv.style.width = (S.powerT / powerDur(S.power) * 100) + '%'; }
-  if (dying) { S.deathT -= dt; if (S.deathT <= 0) gameOver(); }
+  if (dying) { S.deathT -= dt; if (S.deathT <= 0) afterDeath(); }
   if (playing && S.moved && !$('hint').hidden) { $('hint').style.opacity = 0; setTimeout(() => { $('hint').hidden = true; }, 400); }
 }
 
 /* ---------- Render ---------- */
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = ({ gold: '#fffaee', traps: '#fdf7f7', storm: '#f3fafc', crowd: '#fff7fb', rush: '#f8f6ff' })[S.theme] || '#ffffff'; ctx.fillRect(0, 0, W, H);
   ctx.save();
   let sx = 0, sy = 0;
   if (S.shake > 0) { sx = rand(-1, 1) * S.shake * 18; sy = rand(-1, 1) * S.shake * 18; }
@@ -1530,10 +1911,11 @@ function render() {
   ctx.restore();
 
   // black-out: alleen licht rond jou, grijpers hebben gloeiende ogen
-  if (S.ev && S.ev.k === 'dark' && (S.state === 'play' || S.state === 'paused' || S.state === 'dying')) {
-    const ev = S.ev, k = Math.min(1, (ev.dur - ev.t) * 1.5, ev.t * 1.5);
+  const darkEv = S.ev && S.ev.k === 'dark', nightT = S.theme === 'night' && S.state !== 'title';
+  if ((darkEv || nightT) && (S.state === 'play' || S.state === 'paused' || S.state === 'dying' || S.state === 'cont')) {
+    const ev = S.ev, k = darkEv ? Math.max(nightT ? 0.85 : 0, Math.min(1, (ev.dur - ev.t) * 1.5, ev.t * 1.5)) : 0.85;
     const px = W / 2 + (P.x - cam.x) * Z, py = H / 2 + (P.y - 14 - cam.y) * Z;
-    const gr = ctx.createRadialGradient(px, py, 55 * Z, px, py, 150 * Z);
+    const gr = ctx.createRadialGradient(px, py, (nightT && !darkEv ? 80 : 55) * Z, px, py, (nightT && !darkEv ? 200 : 150) * Z);
     gr.addColorStop(0, 'rgba(14,16,28,0)'); gr.addColorStop(1, 'rgba(14,16,28,' + (0.94 * k) + ')');
     ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
     for (const g of grabbers) {
@@ -1593,16 +1975,20 @@ function updateHud() {
   pw.hidden = !shown;
   if (shown) {
     paintIcon($('powerIcon'), shown);
-    $('powerName').textContent = S.power ? POWER[S.power].name : 'Schild';
+    $('powerName').textContent = L(S.power ? POWER[S.power].name : 'Schild');
     pw.querySelector('.bar').hidden = !S.power;
   }
 }
-function show(id) { ['title', 'pause', 'over', 'shop', 'help', 'scores', 'album'].forEach(s => { $(s).hidden = s !== id; }); }
+function show(id) { ['title', 'pause', 'over', 'shop', 'help', 'scores', 'album', 'onboard', 'settings', 'cont', 'adplay'].forEach(s => { $(s).hidden = s !== id; }); }
 function startRun(mode) {
   ensureAudio();
   S.mode = mode === 'race' ? 'race' : 'normal';
-  if (S.mode === 'race') { S.worldSeed = daySeed(); R = mulberry(S.worldSeed); P.x = 0; P.y = 0; }
-  else { S.worldSeed = (Math.random() * 1e9) | 0; R = Math.random; }
+  if (S.mode === 'race') {
+    const rs = raceState();
+    if (rs.tries >= RACE_TRIES) { toast(L('Je pogingen voor vandaag zijn op. Morgen is er een nieuwe race.')); refreshTitle(); return; }
+    rs.tries++; persist(); S.theme = raceTheme().id;
+    S.worldSeed = daySeed(); R = mulberry(S.worldSeed); P.x = 0; P.y = 0;
+  } else { S.theme = null; S.worldSeed = (Math.random() * 1e9) | 0; R = Math.random; }
   obsCache.clear(); runners = [];
   P.dead = false; P.vx = P.vy = 0;
   for (let i = 0; i < 20 && trapZone(P.x, P.y, 40); i++) P.y -= 60;
@@ -1639,39 +2025,43 @@ function gameOver() {
   $('bdM1').textContent = S.misDone; $('bdM').textContent = sp.m;
   countUp($('overScore'), S.final);
   $('bestOver').textContent = S.best;
-  $('overTitle').textContent = { grab: 'Gegrepen!', pit: 'Gevallen!', spike: 'Gespietst!', sweep: 'Weggemaaid!' }[S.cause] || 'Gegrepen!';
+  $('overTitle').textContent = L({ grab: 'Gegrepen!', pit: 'Gevallen!', spike: 'Gespietst!', sweep: 'Weggemaaid!' }[S.cause] || 'Gegrepen!');
   save.bank += S.coins; persist();
   const rank = addScore();
   $('raceNote').hidden = S.mode !== 'race';
   if (S.mode === 'race') {
-    if (!save.race || save.race.date !== dayKey()) save.race = { date: dayKey(), best: 0 };
+    raceState();
     if (S.final > save.race.best) save.race.best = S.final;
     persist();
-    $('raceNote').textContent = 'Dagrace: je beste score vandaag is ' + save.race.best;
+    $('raceNote').textContent = F('Dagrace: je beste score vandaag is {n}', { n: save.race.best });
   }
   submitScore(S.mode, S.final);
-  if (online() && !save.name && !save.namePrompted && S.coins > 0) { save.namePrompted = true; persist(); setTimeout(() => toast('Kies een naam bij Scores om op het scorebord te komen'), 2600); }
   const dres = applyDaily({ coins: S.coins, t: S.t, dist: S.dist / 40, trap: S.run.trap, gold: S.run.gold, chest: S.chests, missions: S.misDone, gems: S.run.gems });
   renderDaily('dailyOver', 'streakOver');
   if (dres.doneNow) {
-    toast((dres.doneNow === 1 ? 'Uitdaging gehaald' : dres.doneNow + ' uitdagingen gehaald') + ': +' + dres.gained + ' munten' + (dres.streakBonus ? ' (met reeks-bonus)' : ''));
+    toast((dres.doneNow === 1 ? L('Uitdaging gehaald') : F('{n} uitdagingen gehaald', { n: dres.doneNow })) + F(': +{n} munten', { n: dres.gained }) + (dres.streakBonus ? L(' (met reeks-bonus)') : ''));
     setTimeout(() => sfx.mission(), 300);
-  } else if (rank > 0 && rank <= 3 && S.coins > 0 && !rec) toast('Plek ' + rank + ' in je scores');
+  } else if (rank > 0 && rank <= 3 && S.coins > 0 && !rec) toast(F('Plek {n} in je scores', { n: rank }));
   duckMusic(false);
   $('overAdd').textContent = '+' + S.coins; $('overBank').textContent = save.bank;
+  const off = $('adOffer'); off.hidden = true;
+  if (S.mode === 'normal' && adsReady() && S.coins >= 10 && Math.random() < 0.7) { off.hidden = false; $('adOfferSub').textContent = F('+{n} munten extra', { n: S.coins }); }
+  const rs = S.mode === 'race' ? raceState() : null, left = rs ? RACE_TRIES - rs.tries : 1;
+  $('againBtn').textContent = !rs ? L('Opnieuw') : left > 0 ? F('Nog een poging ({n} over)', { n: left }) : L('Geen pogingen meer vandaag');
+  $('againBtn').disabled = left <= 0;
   show('over');
 }
 /* Dagelijkse uitdagingen: elke dag dezelfde drie voor iedereen, gekozen op datum */
 const DAILY_POOL = [
-  { k: 'coins', n: [150, 250, 400], t: n => 'Verzamel ' + n + ' munten', u: '' },
-  { k: 'runCoins', n: [60, 90, 130], t: n => 'Haal ' + n + ' munten in één potje', u: '' },
-  { k: 'survive', n: [60, 90, 120], t: n => 'Overleef ' + n + ' seconden in één potje', u: ' s' },
-  { k: 'trap', n: [2, 3, 5], t: n => 'Lok ' + n + ' grijpers in een val', u: '' },
-  { k: 'gold', n: [1, 2, 3], t: n => n === 1 ? 'Vang een goudpoppetje' : 'Vang ' + n + ' goudpoppetjes', u: '' },
-  { k: 'chest', n: [1, 1, 2], t: n => n === 1 ? 'Open een schatkist' : 'Open ' + n + ' schatkisten', u: '' },
-  { k: 'dist', n: [800, 1500, 2500], t: n => 'Loop ' + n + ' meter', u: ' m' },
-  { k: 'missions', n: [3, 5, 8], t: n => 'Haal ' + n + ' missies', u: '' },
-  { k: 'gems', n: [5, 8, 12], t: n => 'Pak ' + n + ' diamanten', u: '' },
+  { k: 'coins', n: [150, 250, 400], t: n => F('Verzamel {n} munten', { n }), u: '' },
+  { k: 'runCoins', n: [60, 90, 130], t: n => F('Haal {n} munten in één potje', { n }), u: '' },
+  { k: 'survive', n: [60, 90, 120], t: n => F('Overleef {n} seconden in één potje', { n }), u: ' s' },
+  { k: 'trap', n: [2, 3, 5], t: n => F('Lok {n} grijpers in een val', { n }), u: '' },
+  { k: 'gold', n: [1, 2, 3], t: n => n === 1 ? L('Vang een goudpoppetje') : F('Vang {n} goudpoppetjes', { n }), u: '' },
+  { k: 'chest', n: [1, 1, 2], t: n => n === 1 ? L('Open een schatkist') : F('Open {n} schatkisten', { n }), u: '' },
+  { k: 'dist', n: [800, 1500, 2500], t: n => F('Loop {n} meter', { n }), u: ' m' },
+  { k: 'missions', n: [3, 5, 8], t: n => F('Haal {n} missies', { n }), u: '' },
+  { k: 'gems', n: [5, 8, 12], t: n => F('Pak {n} diamanten', { n }), u: '' },
 ];
 const DAILY_REWARD = [150, 250, 400];
 function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -1708,12 +2098,12 @@ function renderDaily(listId, streakId) {
   D.tasks.forEach((t, i) => {
     const def = DAILY_POOL.find(d => d.k === t.k), li = document.createElement('li');
     if (t.done) li.className = 'done';
-    li.innerHTML = '<i class="chk"></i><span class="txt">' + def.t(t.n) + '<small>' + (t.done ? 'Gehaald' : t.p + ' / ' + t.n + def.u) + '</small></span>' +
+    li.innerHTML = '<i class="chk"></i><span class="txt">' + def.t(t.n) + '<small>' + (t.done ? L('Gehaald') : t.p + ' / ' + t.n + def.u) + '</small></span>' +
       '<span class="rw"><span class="coin-dot"></span>' + DAILY_REWARD[i] + '</span>';
     ul.appendChild(li);
   });
   const alive = D.lastFull === D.date || D.lastFull === yesterdayKey();
-  $(streakId).textContent = alive && D.streak ? 'Reeks: ' + D.streak + (D.streak === 1 ? ' dag' : ' dagen') : 'Haal alle drie voor een reeks';
+  $(streakId).textContent = alive && D.streak ? (D.streak === 1 ? L('Reeks: 1 dag') : F('Reeks: {n} dagen', { n: D.streak })) : L('Haal alle drie voor een reeks');
 }
 /* Scores: de beste 10 potjes op deze telefoon */
 let lastScoreId = null;
@@ -1725,20 +2115,23 @@ function addScore() {
 }
 function renderScores() {
   const ol = $('scoreList'), list = save.scores || []; ol.innerHTML = '';
-  if (!list.length) { ol.innerHTML = '<li class="empty">Nog geen potjes gespeeld. Je beste 10 komen hier te staan.</li>'; return; }
+  if (!list.length) { ol.innerHTML = '<li class="empty">' + L('Nog geen potjes gespeeld. Je beste 10 komen hier te staan.') + '</li>'; return; }
   list.forEach((e, i) => {
     const li = document.createElement('li'); if (e.id === lastScoreId) li.className = 'latest';
     const dt = new Date(e.date + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
     li.innerHTML = '<span class="rk">' + (i + 1) + '</span><span class="sc">' + e.s + '</span>' +
-      '<span class="meta">' + dt + '<br>' + fmtTime(e.t) + ', ' + (e.c ?? 0) + ' munten</span>';
+      '<span class="meta">' + dt + '<br>' + fmtTime(e.t) + ', ' + F('{n} munten', { n: e.c ?? 0 }) + '</span>';
     ol.appendChild(li);
   });
 }
 function refreshTitle() {
   $('bestTitle').textContent = S.best; $('bankTitle').textContent = save.bank; renderDaily('dailyTitle', 'streakTitle');
-  const rb = save.race && save.race.date === dayKey() ? save.race.best : 0;
-  $('raceSub').textContent = rb ? 'Beste vandaag: ' + rb : 'Elke dag dezelfde wereld';
-  $('albumSub').textContent = albumCount() + ' / ' + STICKERS.length + ' stickers';
+  $('nameChip').textContent = save.name || L('Speler');
+  const th = raceTheme(), rs = raceState(), left = RACE_TRIES - rs.tries, tk = $('raceBtn');
+  tk.style.setProperty('--tc', th.col); tk.classList.toggle('done', left <= 0);
+  $('raceTheme').textContent = L(th.name); $('raceDesc').textContent = L(th.desc);
+  [...$('racePips').children].forEach((pip, i) => pip.classList.toggle('used', i >= left));
+  $('raceSub').textContent = left <= 0 ? L('Morgen weer') : (left === 1 ? L('Nog 1 poging') : F('Nog {n} pogingen', { n: left })) + (rs.best ? '\n' + F('Beste vandaag: {n}', { n: rs.best }) : '');
 }
 
 /* ---------- Events ---------- */
@@ -1749,12 +2142,12 @@ const EVENTS = {
   dark: { name: 'Black-out', dur: 12, msg: 'Black-out! Let op de rode ogen' },
 };
 function startEvent() {
-  const keys = Object.keys(EVENTS).filter(k => k !== S.evLast);
+  const keys = S.theme === 'storm' ? ['storm'] : Object.keys(EVENTS).filter(k => k !== S.evLast);
   const k = keys[(R() * keys.length) | 0], def = EVENTS[k];
   const a = (R() < 0.5 ? 0 : Math.PI) + rand(-0.35, 0.35);
   S.ev = { k, t: def.dur, dur: def.dur, spawn: 0, dx: Math.cos(a), dy: Math.sin(a) };
-  S.evLast = k; S.evNext = S.t + def.dur + rand(35, 55);
-  $('eventPill').hidden = false; toast(def.msg); S.shake = 0.15;
+  S.evLast = k; S.evNext = S.t + def.dur + (S.theme === 'storm' ? rand(9, 15) : rand(35, 55));
+  $('eventPill').hidden = false; toast(L(def.msg)); S.shake = 0.15;
   if (k === 'storm') { sfx.horn(); noise(1.2, 'bandpass', 300, 0.12, 0, null, 900); }
   else if (k === 'rain') sfx.goldAppear();
   else tone(160, 0.9, 'sawtooth', 0.06, -90);
@@ -1815,14 +2208,14 @@ function collectSticker(it) {
   save.album = save.album || {};
   burst(it.x, it.y, '#ff7ac6', 14, 160, 3);
   if (save.album[st.id]) {
-    S.coins += 10; floatText(it.x, it.y - 16, '+10', '#c98a00'); toast('Dubbele sticker (' + st.name + '): +10 munten'); sfx.piece();
+    S.coins += 10; floatText(it.x, it.y - 16, '+10', '#c98a00'); toast(F('Dubbele sticker ({s}): +10 munten', { s: L(st.name) })); sfx.piece();
   } else {
-    save.album[st.id] = true; floatText(it.x, it.y - 16, st.name + '!', '#8e6cff');
-    toast('Nieuwe sticker: ' + st.name + (st.r ? ' (' + RARITY[st.r].toLowerCase() + ')' : '')); sfx.goldAppear();
+    save.album[st.id] = true; floatText(it.x, it.y - 16, L(st.name) + '!', '#8e6cff');
+    toast(F('Nieuwe sticker: {s}', { s: L(st.name) }) + (st.r ? ' (' + L(RARITY[st.r]).toLowerCase() + ')' : '')); sfx.goldAppear();
     const set = STICKERS.filter(x => x.set === st.set);
     if (set.every(x => save.album[x.id])) {
       save.bank += 3000;
-      setTimeout(() => { toast('Set ' + STICKER_SETS[st.set].name + ' compleet: +3000 munten in je spaarpot'); sfx.mission(); }, 2400);
+      setTimeout(() => { toast(F('Set {s} compleet: +3000 munten in je spaarpot', { s: L(STICKER_SETS[st.set].name) })); sfx.mission(); }, 2400);
     }
   }
   persist(); updateHud();
@@ -1832,13 +2225,13 @@ function renderAlbum() {
   STICKER_SETS.forEach((set, si) => {
     const list = STICKERS.filter(x => x.set === si), have = list.filter(x => save.album[x.id]).length;
     const div = document.createElement('div'); div.className = 'set';
-    div.innerHTML = '<div class="set-head"><b>' + set.name + '</b><span class="' + (have === list.length ? 'full' : '') + '">' +
-      (have === list.length ? 'Compleet' : have + ' / ' + list.length + ', vol = 3000 munten') + '</span></div><div class="stickers"></div>';
+    div.innerHTML = '<div class="set-head"><b>' + L(set.name) + '</b><span class="' + (have === list.length ? 'full' : '') + '">' +
+      (have === list.length ? L('Compleet') : F('{h} / {t}, vol = 3000 munten', { h: have, t: list.length })) + '</span></div><div class="stickers"></div>';
     const grid = div.querySelector('.stickers');
     list.forEach(st => {
       const own = save.album[st.id], cell = document.createElement('div');
       cell.className = 'sticker' + (own ? '' : ' locked');
-      cell.innerHTML = '<canvas width="112" height="112"></canvas><b>' + (own ? st.name : '?') + '</b><small>' + RARITY[st.r] + '</small>';
+      cell.innerHTML = '<canvas width="112" height="112"></canvas><b>' + (own ? L(st.name) : '?') + '</b><small>' + L(RARITY[st.r]) + '</small>';
       grid.appendChild(cell); paintSticker(cell.querySelector('canvas'), st);
     });
     box.appendChild(div);
@@ -1866,9 +2259,16 @@ async function submitScore(mode, score) {
       method: 'POST', headers: { apikey: SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ name: save.name, score, mode, day: dayKey(), player: save.pid }),
     });
-    if (r.ok) { save.sub[key] = score; persist(); }
+    if (r.ok) { save.sub[key] = score; save.pending = (save.pending || []).filter(x => x.key !== key); persist(); return; }
   } catch (e) {}
+  save.pending = (save.pending || []).filter(x => x.key !== key).concat({ key, mode, score, day: dayKey() }); persist();
 }
+function flushPending() {
+  if (!navigator.onLine || !save.pending || !save.pending.length) return;
+  for (const x of save.pending.slice()) { if (x.mode === 'race' && x.day !== dayKey()) { save.pending = save.pending.filter(y => y !== x); continue; } submitScore(x.mode, x.score); }
+  persist();
+}
+addEventListener('online', flushPending);
 async function fetchBoard(mode) {
   const q = mode === 'race' ? 'mode=eq.race&day=eq.' + dayKey() : 'mode=eq.normal';
   const r = await fetch(SUPA_URL + '/rest/v1/scores?select=name,score,player&' + q + '&order=score.desc&limit=100', { headers: { apikey: SUPA_KEY } });
@@ -1882,14 +2282,15 @@ async function renderBoard() {
   ['race', 'all', 'mine'].forEach(t => { const b = $('tab' + { race: 'Race', all: 'All', mine: 'Mine' }[t]); b.classList.toggle('on', t === scoreTab); b.setAttribute('aria-selected', t === scoreTab); });
   const ol = $('scoreList'), note = $('scoreNote'), form = $('nameForm');
   form.hidden = true;
-  if (scoreTab === 'mine') { note.textContent = 'Je beste 10 potjes op deze telefoon.'; renderScores(); return; }
-  note.textContent = scoreTab === 'race' ? 'Iedereen speelt vandaag dezelfde wereld. Je beste dagrace van vandaag telt.' : 'De hoogste scores van alle spelers in een normaal potje.';
-  if (!online()) { ol.innerHTML = '<li class="empty">Het scorebord met andere spelers is nog niet gekoppeld.</li>'; return; }
+  if (scoreTab === 'mine') { note.textContent = L('Je beste 10 potjes op deze telefoon.'); renderScores(); return; }
+  note.textContent = L(scoreTab === 'race' ? 'Iedereen speelt vandaag dezelfde wereld. Je beste dagrace van vandaag telt.' : 'De hoogste scores van alle spelers in een normaal potje.');
+  if (!online()) { ol.innerHTML = '<li class="empty">' + L('Het scorebord met andere spelers is nog niet gekoppeld.') + '</li>'; return; }
+  if (!navigator.onLine) { ol.innerHTML = '<li class="empty">' + L('Je bent offline. Het scorebord zie je weer zodra je internet hebt.') + '</li>'; return; }
   if (!save.name) { form.hidden = false; ol.innerHTML = ''; return; }
-  ol.innerHTML = '<li class="empty">Scores ophalen…</li>';
+  ol.innerHTML = '<li class="empty">' + L('Scores ophalen…') + '</li>';
   try {
     const rows = await fetchBoard(scoreTab === 'race' ? 'race' : 'normal');
-    ol.innerHTML = rows.length ? '' : '<li class="empty">Nog geen scores. Speel ' + (scoreTab === 'race' ? 'de dagrace' : 'een potje') + ' en sta als eerste bovenaan.</li>';
+    ol.innerHTML = rows.length ? '' : '<li class="empty">' + L(scoreTab === 'race' ? 'Nog geen scores. Speel de dagrace en sta als eerste bovenaan.' : 'Nog geen scores. Speel een potje en sta als eerste bovenaan.') + '</li>';
     rows.forEach((row, i) => {
       const li = document.createElement('li'); if (row.player === save.pid) li.className = 'me';
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = row.name;
@@ -1898,13 +2299,79 @@ async function renderBoard() {
       const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = row.score;
       li.appendChild(sc); ol.appendChild(li);
     });
-  } catch (e) { ol.innerHTML = '<li class="empty">Geen verbinding met het scorebord. Probeer het later opnieuw.</li>'; }
+  } catch (e) { ol.innerHTML = '<li class="empty">' + L('Geen verbinding met het scorebord. Probeer het later opnieuw.') + '</li>'; }
 }
 
 function countUp(el, to) {
   const t0 = performance.now(), dur = 900;
   const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e); if (k < 1) requestAnimationFrame(step); };
   el.textContent = '0'; requestAnimationFrame(step);
+}
+
+/* ---------- Dagrace: thema van de dag en pogingen ---------- */
+const RACE_TRIES = 3;
+const RACE_THEMES = [
+  { id: 'classic', name: 'Klassieke race', desc: 'Een gewone dag op het plein', col: '#3d7bff' },
+  { id: 'night', name: 'Nachtrace', desc: 'Het is donker, alleen rond jou is licht', col: '#2c3e9e' },
+  { id: 'gold', name: 'Goudkoorts', desc: 'Dubbel zoveel munten en goudpoppetjes', col: '#e2a200' },
+  { id: 'storm', name: 'Stormdag', desc: 'De ene stormloop na de andere', col: '#1fa9bd' },
+  { id: 'traps', name: 'Vallenpark', desc: 'Overal vallen', col: '#e5303f' },
+  { id: 'rush', name: 'Spitsuur', desc: 'Meer en snellere grijpers', col: '#8e6cff' },
+  { id: 'crowd', name: 'Volle stad', desc: 'De menigte is extra druk', col: '#e8559f' },
+];
+function raceTheme() { return RACE_THEMES[(daySeed() >>> 0) % RACE_THEMES.length]; }
+function raceState() {
+  if (!save.race || save.race.date !== dayKey()) save.race = { date: dayKey(), best: 0, tries: 0 };
+  save.race.tries = save.race.tries || 0; return save.race;
+}
+
+/* ---------- Reclame ----------
+   Nu een tijdelijke reclame van 5 seconden. Later komt hier een echte advertentiepartner (bijv. Google AdSense voor games). */
+function adsReady() { return navigator.onLine; }
+function showRewardedAd() {
+  return new Promise(resolve => {
+    duckMusic(true); show('adplay'); const t0 = performance.now(), dur = 5;
+    $('adCount').textContent = dur;
+    const iv = setInterval(() => {
+      const left = dur - (performance.now() - t0) / 1000;
+      $('adCount').textContent = Math.max(0, Math.ceil(left));
+      if (left <= 0) { clearInterval(iv); resolve(true); }
+    }, 100);
+  });
+}
+let contIv = null;
+function afterDeath() {
+  if (S.mode === 'normal' && adsReady() && !S.adRevived && S.t >= 20 && Math.random() < 0.6) {
+    S.state = 'cont'; show('cont'); $('hud').hidden = true;
+    const t0 = performance.now(), arc = $('contArc');
+    const tick = () => {
+      const left = 5 - (performance.now() - t0) / 1000;
+      arc.style.strokeDashoffset = 339.3 * (1 - Math.max(0, left) / 5);
+      $('contCount').textContent = Math.max(0, Math.ceil(left));
+      if (left <= 0) { clearInterval(contIv); if (S.state === 'cont') gameOver(); }
+    };
+    clearInterval(contIv); tick(); contIv = setInterval(tick, 100);
+  } else gameOver();
+}
+function reviveFromAd() {
+  S.adRevived = true; P.dead = false; S.state = 'play'; S.invuln = 2.5; S.kx = S.ky = 0; P.vx = P.vy = 0;
+  for (let i = 0; i < 20 && trapZone(P.x, P.y, 20); i++) P.y -= 30;
+  for (let i = grabbers.length - 1; i >= 0; i--) { const g = grabbers[i]; if (Math.hypot(g.x - P.x, g.y - P.y) < 230) grabbers.splice(i, 1); }
+  show(null); $('hud').hidden = false; duckMusic(false); toast(L('Je bent terug!')); sfx.chest();
+}
+
+/* ---------- Eerste start: taal en gebruikersnaam ---------- */
+const validName = v => /^[\p{L}\p{N} ._-]{2,14}$/u.test(v);
+const cleanName = v => v.trim().replace(/\s+/g, ' ');
+function setLang(l) {
+  LANG = l; save.lang = l; persist(); applyLang(); syncSound(); refreshTitle();
+}
+function showOnboard() {
+  show('onboard'); $('obLang').hidden = !!save.lang; $('obName').hidden = !save.lang;
+  if (save.lang) { $('obInput').value = save.name || ''; }
+}
+function openSettings() {
+  $('setNameInput').value = save.name || ''; $('setNameErr').textContent = ''; applyLang(); show('settings'); $('settings').scrollTop = 0;
 }
 
 let shopFrom = 'title';
@@ -1915,13 +2382,13 @@ function renderShop() {
   for (const u of UPGRADES) {
     const lvl = save.up[u.id], max = u.prices.length, price = u.prices[lvl];
     const li = document.createElement('li');
-    li.innerHTML = '<canvas width="72" height="72"></canvas><div><b>' + u.name + '</b><small>' + u.desc + '</small><span class="pips">' +
+    li.innerHTML = '<canvas width="72" height="72"></canvas><div><b>' + L(u.name) + '</b><small>' + L(u.desc) + '</small><span class="pips">' +
       u.prices.map((_, i) => '<i class="' + (i < lvl ? 'on' : '') + '"></i>').join('') + '</span></div>';
     const btn = document.createElement('button'); btn.className = 'buy'; btn.id = 'buy-' + u.id;
-    if (lvl >= max) { btn.textContent = max === 1 ? 'Gekocht' : 'Max'; btn.classList.add('max'); btn.disabled = true; }
+    if (lvl >= max) { btn.textContent = L(max === 1 ? 'Gekocht' : 'Max'); btn.classList.add('max'); btn.disabled = true; }
     else {
       btn.innerHTML = '<span class="coin-dot"></span>' + price;
-      btn.setAttribute('aria-label', u.name + ' kopen voor ' + price + ' munten');
+      btn.setAttribute('aria-label', F('{name} kopen voor {p} munten', { name: L(u.name), p: price }));
       btn.disabled = save.bank < price;
       btn.onclick = () => { if (save.bank < price) return; save.bank -= price; save.up[u.id]++; persist(); ensureAudio(); sfx.buy(); renderShop(); };
     }
@@ -1932,8 +2399,8 @@ function renderShop() {
     const own = save.owned.includes(sk.id), on = save.skin === sk.id;
     const b = document.createElement('button');
     b.className = 'skin' + (on ? ' on' : '') + (own ? '' : ' locked'); b.id = 'skin-' + sk.id;
-    b.innerHTML = '<canvas width="96" height="112"></canvas><b>' + sk.name + '</b><small>' +
-      (on ? 'Gekozen' : own ? 'Kiezen' : '<span class="coin-dot"></span>' + sk.price) + '</small>';
+    b.innerHTML = '<canvas width="96" height="112"></canvas><b>' + L(sk.name) + '</b><small>' +
+      (on ? L('Gekozen') : own ? L('Kiezen') : '<span class="coin-dot"></span>' + sk.price) + '</small>';
     if (!own && save.bank < sk.price) b.disabled = true;
     b.onclick = () => {
       if (!own) { if (save.bank < sk.price) return; save.bank -= sk.price; save.owned.push(sk.id); ensureAudio(); sfx.buy(); }
@@ -1943,8 +2410,8 @@ function renderShop() {
   }
 }
 function syncSound() {
-  $('soundBtn').textContent = 'Geluid: ' + (S.sound ? 'aan' : 'uit');
-  $('musicBtn').textContent = 'Muziek: ' + (S.music ? 'aan' : 'uit');
+  $('soundBtn').textContent = F('Geluid: {s}', { s: L(S.sound ? 'aan' : 'uit') });
+  $('musicBtn').textContent = F('Muziek: {s}', { s: L(S.music ? 'aan' : 'uit') });
   $('soundBtnT').classList.toggle('off', !S.sound); $('soundBtnT').setAttribute('aria-pressed', S.sound);
   $('musicBtnT').classList.toggle('off', !S.music); $('musicBtnT').setAttribute('aria-pressed', S.music);
 }
@@ -1961,13 +2428,43 @@ $('albumBack').onclick = () => { refreshTitle(); show('title'); };
 $('nameForm').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('nameInput').value.trim().replace(/\s+/g, ' ');
-  if (!/^[\p{L}\p{N} ._-]{2,14}$/u.test(v)) { $('nameErr').textContent = 'Gebruik 2 tot 14 letters of cijfers.'; return; }
+  if (!/^[\p{L}\p{N} ._-]{2,14}$/u.test(v)) { $('nameErr').textContent = L('Gebruik 2 tot 14 letters of cijfers.'); return; }
   save.name = v; persist(); $('nameErr').textContent = ''; $('nameInput').blur();
   submitScore('normal', S.best); if (save.race && save.race.date === dayKey()) submitScore('race', save.race.best);
   renderBoard();
 });
 $('menuBtn').onclick = toMenu;
 $('shopBtn').onclick = () => openShop('title');
+$('shopTab').onclick = () => openShop('title');
+$('settingsBtn').onclick = openSettings;
+$('profileBtn').onclick = openSettings;
+$('settingsBack').onclick = () => { refreshTitle(); show('title'); };
+document.querySelectorAll('.seg [data-lang]').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
+document.querySelectorAll('[data-pick]').forEach(b => { b.onclick = () => { setLang(b.dataset.pick); $('obLang').hidden = true; $('obName').hidden = false; $('obInput').value = save.name || ''; setTimeout(() => $('obInput').focus(), 50); }; });
+$('obName').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = cleanName($('obInput').value);
+  if (!validName(v)) { $('obErr').textContent = L('Gebruik 2 tot 14 letters of cijfers.'); return; }
+  save.name = v; persist(); $('obErr').textContent = ''; $('obInput').blur();
+  if (S.best) submitScore('normal', S.best);
+  refreshTitle(); show('title');
+});
+$('setName').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = cleanName($('setNameInput').value);
+  if (!validName(v)) { $('setNameErr').textContent = L('Gebruik 2 tot 14 letters of cijfers.'); return; }
+  save.name = v; persist(); $('setNameErr').textContent = ''; $('setNameInput').blur(); toast(L('Opgeslagen')); refreshTitle();
+});
+$('contAd').onclick = () => { clearInterval(contIv); showRewardedAd().then(ok => ok ? reviveFromAd() : gameOver()); };
+$('contNo').onclick = () => { clearInterval(contIv); gameOver(); };
+$('adOfferBtn').onclick = () => {
+  $('adOffer').hidden = true;
+  showRewardedAd().then(() => {
+    save.bank += S.coins; persist();
+    $('overAdd').textContent = '+' + S.coins * 2; $('overBank').textContent = save.bank;
+    show('over'); duckMusic(false); toast(F('Munten verdubbeld: +{n}', { n: S.coins })); sfx.buy();
+  });
+};
 $('helpBtn').onclick = () => { show('help'); $('help').scrollTop = 0; };
 $('helpBack').onclick = () => show('title');
 $('scoresBtn').onclick = () => { scoreTab = online() ? 'race' : 'mine'; renderBoard(); show('scores'); $('scores').scrollTop = 0; };
@@ -1988,15 +2485,18 @@ document.addEventListener('click', e => { if (e.target.closest('button')) { ensu
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if (AC) AC.suspend(); } else if (AC) AC.resume(); });
 
 // Titel: letters gekleurd als de menigte
-document.querySelectorAll('.mark span').forEach((s, i, all) => {
+document.querySelectorAll('.mark').forEach(mk => mk.querySelectorAll('span').forEach((s, i, all) => {
   s.style.color = i === all.length - 1 ? INK : CROWD[[0, 3, 1, 4, 2][i % 5]];
   s.style.transform = 'translateY(' + [0, 6, -3, 4, -2, 0][i] + 'px) rotate(' + [-4, 3, -2, 5, -3, 6][i] + 'deg)';
-});
+}));
 const paintLegend = () => document.querySelectorAll('canvas[data-icon]').forEach(c => paintIcon(c, c.dataset.icon));
 paintLegend();
 $('bestTitle').textContent = S.best;
+applyLang();
 refreshTitle();
 syncSound();
+if (!save.lang || !save.name) showOnboard();
+flushPending();
 
 addEventListener('resize', resize);
 resize(); fillWorld();
