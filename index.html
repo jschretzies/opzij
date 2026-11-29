@@ -309,6 +309,8 @@ button.setrow{cursor:pointer}
 .skin .req{font-size:11.5px;line-height:1.25;text-align:center;color:var(--ink-soft)}
 .scorelist li.av{grid-template-columns:24px 34px 1fr auto}
 .scorelist .avc{width:34px;height:34px;border-radius:50%;background:#f0f1f6}
+a.setrow.link{text-decoration:none}
+a.setrow.link span:last-child{font-size:22px;color:var(--ink-soft)}
 @media (min-height:760px){.legend{gap:16px 18px}}
 @media (prefers-reduced-motion:reduce){.btn,#combo{transition:none}}
 </style>
@@ -398,6 +400,7 @@ button.setrow{cursor:pointer}
       <div class="setrow"><span data-t>Taal</span><div class="seg"><button data-lang="nl">NL</button><button data-lang="en">EN</button></div></div>
       <button class="setrow" id="soundBtnT"><span data-t>Geluidseffecten</span><i class="switch"></i></button>
       <button class="setrow" id="musicBtnT"><span data-t>Muziek</span><i class="switch"></i></button>
+      <a class="setrow link" href="privacy.html"><span data-t>Privacy en reclame</span><span aria-hidden="true">›</span></a>
     </div>
   </div>
 </section>
@@ -812,6 +815,7 @@ const EN = {
 "Je hebt de Kroon verdiend! Zet hem op in de winkel.": "You earned the Crown! Put it on in the shop.",
 "Je hebt het Goudspoor verdiend! Kies het in de winkel.": "You earned the Gold trail! Pick it in the shop.",
 "Muziek: {s}": "Music: {s}",
+"Privacy en reclame": "Privacy and ads",
 "aan": "on",
 "uit": "off"
 };
@@ -1624,7 +1628,7 @@ function spawnGrabber() {
 function update(dt) {
   S.time += dt;
   const playing = S.state === 'play', dying = S.state === 'dying';
-  if (S.state === 'paused') return;
+  if (S.state === 'paused' || adPaused) return;
   if (playing) { S.t += dt; const sec = Math.floor(S.t); if (sec !== S.lastSec) { S.lastSec = sec; $('timeN').textContent = fmtTime(sec); } }
 
   // Speler
@@ -2141,7 +2145,7 @@ function startRun(mode) {
     dist: 0, power: null, powerT: 0, shield: save.up.shield > 0, invuln: 0, moved: false,
     mis: null, misDone: 0, misNext: 1.5, misLast: null, goldNext: 16,
     revived: false, run: { trap: 0, gold: 0, gems: 0 }, ev: null, evNext: 22 + rand(12), evLast: null, kx: 0, ky: 0 });
-  S.look = myLook(); trails = [];
+  S.look = myLook(); trails = []; runsThisSession++;
   $('eventPill').hidden = true; S.lastSec = -1; $('timeN').textContent = '0:00';
   fillWorld(); updateMission(); sfx.start(); duckMusic(false);
   show(null); $('hud').hidden = false;
@@ -2194,7 +2198,12 @@ function gameOver() {
   duckMusic(false);
   $('overAdd').textContent = '+' + S.coins; $('overBank').textContent = save.bank;
   const off = $('adOffer'); off.hidden = true;
-  if (S.mode === 'normal' && adsReady() && S.coins >= 10 && Math.random() < 0.7) { off.hidden = false; $('adOfferSub').textContent = F('+{n} munten extra', { n: S.coins }); }
+  if (S.mode === 'normal' && S.coins >= 10 && Math.random() < 0.7) {
+    requestReward('double-coins', {
+      available: show => { dblShow = show; off.hidden = false; $('adOfferSub').textContent = F('+{n} munten extra', { n: S.coins }); },
+      reward: grantDouble, skip: () => { off.hidden = true; },
+    });
+  }
   const rs = S.mode === 'race' ? raceState() : null, left = rs ? RACE_TRIES - rs.tries : 1;
   $('againBtn').textContent = !rs ? L('Opnieuw') : left > 0 ? F('Nog een poging ({n} over)', { n: left }) : L('Geen pogingen meer vandaag');
   $('againBtn').disabled = left <= 0;
@@ -2483,9 +2492,32 @@ function raceState() {
 }
 
 /* ---------- Reclame ----------
-   Nu een tijdelijke reclame van 5 seconden. Later komt hier een echte advertentiepartner (bijv. Google AdSense voor games). */
+   Google H5 Games Ads (Ad Placement API). Vul ADS_CLIENT in zodra AdSense je site en H5 Games Ads heeft goedgekeurd.
+   Zolang ADS_CLIENT leeg is: op de testserver (localhost) echte Google-testreclame, elders een eigen tijdelijke reclame van 5 seconden. */
+const ADS_CLIENT = '';                        // bijv. 'ca-pub-1234567890123456'
+const ADS_TEST = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || new URLSearchParams(location.search).has('adtest');
+let adApi = false, adPaused = false;
+function loadAds() {
+  const client = ADS_CLIENT || (ADS_TEST ? 'ca-pub-0000000000000000' : '');
+  if (!client || adApi) return;
+  window.adsbygoogle = window.adsbygoogle || [];
+  window.adBreak = window.adConfig = o => window.adsbygoogle.push(o);
+  const sc = document.createElement('script');
+  sc.async = true; sc.crossOrigin = 'anonymous';
+  sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + client;
+  if (ADS_TEST) sc.setAttribute('data-adbreak-test', 'on');
+  sc.setAttribute('data-ad-frequency-hint', '120s');
+  document.head.appendChild(sc);
+  adApi = true;
+  window.adConfig({ preloadAdBreaks: 'on', sound: S.sound || S.music ? 'on' : 'off' });
+}
 function adsReady() { return navigator.onLine; }
-function showRewardedAd() {
+const adHooks = {
+  beforeAd: () => { adPaused = true; joy.on = false; duckMusic(true); if (AC) AC.suspend(); },
+  afterAd: () => { adPaused = false; if (AC) AC.resume(); duckMusic(S.state !== 'play'); },
+};
+// Eigen tijdelijke reclame (zolang er geen goedgekeurde Google-code is)
+function showPlaceholderAd() {
   return new Promise(resolve => {
     duckMusic(true); show('adplay'); const t0 = performance.now(), dur = 5;
     $('adCount').textContent = dur;
@@ -2496,19 +2528,59 @@ function showRewardedAd() {
     }, 100);
   });
 }
-let contIv = null;
+/* Vraag een beloningsreclame aan. cb.available(show) als er een klaarstaat; cb.reward() na kijken;
+   cb.skip() bij wegklikken of als er geen reclame is. */
+function requestReward(name, cb) {
+  if (!adsReady()) { cb.skip(); return; }
+  if (!adApi) { cb.available(() => showPlaceholderAd().then(() => cb.reward())); return; }
+  let offered = false, done = false;
+  const finish = fn => { if (!done) { done = true; fn(); } };
+  try {
+    window.adBreak({
+      type: 'reward', name,
+      beforeAd: adHooks.beforeAd, afterAd: adHooks.afterAd,
+      beforeReward: showAdFn => { offered = true; cb.available(showAdFn); },
+      adViewed: () => finish(cb.reward),
+      adDismissed: () => finish(cb.skip),
+      adBreakDone: () => { if (!offered) finish(cb.skip); },
+    });
+  } catch (e) { finish(cb.skip); }
+}
+// Reclame tussen potjes (Google bepaalt zelf hoe vaak; minimaal 2 minuten ertussen)
+let runsThisSession = 0, lastInterstitial = 0;
+function interstitial() {
+  // pas vanaf het 3e potje, en hooguit eens per 3 minuten (Google remt daarnaast zelf ook)
+  if (!adApi || !adsReady() || runsThisSession < 3 || performance.now() - lastInterstitial < 180000) return;
+  lastInterstitial = performance.now();
+  try { window.adBreak({ type: 'next', name: 'next-run', beforeAd: adHooks.beforeAd, afterAd: adHooks.afterAd }); } catch (e) {}
+}
+let contIv = null, contShow = null;
 function afterDeath() {
   if (S.mode === 'normal' && adsReady() && !S.adRevived && S.t >= 20 && Math.random() < 0.6) {
-    S.state = 'cont'; show('cont'); $('hud').hidden = true;
-    const t0 = performance.now(), arc = $('contArc');
-    const tick = () => {
-      const left = 5 - (performance.now() - t0) / 1000;
-      arc.style.strokeDashoffset = 339.3 * (1 - Math.max(0, left) / 5);
-      $('contCount').textContent = Math.max(0, Math.ceil(left));
-      if (left <= 0) { clearInterval(contIv); if (S.state === 'cont') gameOver(); }
-    };
-    clearInterval(contIv); tick(); contIv = setInterval(tick, 100);
+    S.state = 'cont';
+    requestReward('continue', {
+      available: show => { contShow = show; showCont(); },
+      reward: () => { clearInterval(contIv); reviveFromAd(); },
+      skip: () => { clearInterval(contIv); if (S.state === 'cont') gameOver(); },
+    });
   } else gameOver();
+}
+function showCont() {
+  show('cont'); $('hud').hidden = true;
+  const t0 = performance.now(), arc = $('contArc');
+  const tick = () => {
+    const left = 5 - (performance.now() - t0) / 1000;
+    arc.style.strokeDashoffset = 339.3 * (1 - Math.max(0, left) / 5);
+    $('contCount').textContent = Math.max(0, Math.ceil(left));
+    if (left <= 0) { clearInterval(contIv); if (S.state === 'cont' && !adPaused) gameOver(); }
+  };
+  clearInterval(contIv); tick(); contIv = setInterval(tick, 100);
+}
+let dblShow = null;
+function grantDouble() {
+  save.bank += S.coins; persist();
+  $('overAdd').textContent = '+' + S.coins * 2; $('overBank').textContent = save.bank;
+  show('over'); duckMusic(false); toast(F('Munten verdubbeld: +{n}', { n: S.coins })); sfx.buy();
 }
 function reviveFromAd() {
   S.adRevived = true; P.dead = false; S.state = 'play'; S.invuln = 2.5; S.kx = S.ky = 0; P.vx = P.vy = 0;
@@ -2628,12 +2700,12 @@ function syncSound() {
   $('soundBtnT').classList.toggle('off', !S.sound); $('soundBtnT').setAttribute('aria-pressed', S.sound);
   $('musicBtnT').classList.toggle('off', !S.music); $('musicBtnT').setAttribute('aria-pressed', S.music);
 }
-function toggleSound() { S.sound = !S.sound; try { localStorage.setItem('opzij-sound', S.sound ? '1' : '0'); } catch (e) {} ensureAudio(); applyVolumes(); syncSound(); }
+function toggleSound() { S.sound = !S.sound; if (adApi) window.adConfig({ sound: S.sound ? 'on' : 'off' }); try { localStorage.setItem('opzij-sound', S.sound ? '1' : '0'); } catch (e) {} ensureAudio(); applyVolumes(); syncSound(); }
 function toggleMusic() { S.music = !S.music; try { localStorage.setItem('opzij-music', S.music ? '1' : '0'); } catch (e) {} ensureAudio(); applyVolumes(); syncSound(); }
 
-$('playBtn').onclick = () => startRun('normal');
+$('playBtn').onclick = () => { startRun('normal'); interstitial(); };
 $('raceBtn').onclick = () => startRun('race');
-$('againBtn').onclick = () => startRun(S.mode);
+$('againBtn').onclick = () => { startRun(S.mode); if (S.mode === 'normal') interstitial(); };
 $('restartBtn').onclick = () => startRun(S.mode);
 $('albumBtn').onclick = () => { renderAlbum(); show('album'); $('album').scrollTop = 0; };
 $('albumBack').onclick = () => { refreshTitle(); show('title'); };
@@ -2669,16 +2741,9 @@ $('setName').addEventListener('submit', e => {
   if (!validName(v)) { $('setNameErr').textContent = L('Gebruik 2 tot 14 letters of cijfers.'); return; }
   save.name = v; persist(); $('setNameErr').textContent = ''; $('setNameInput').blur(); toast(L('Opgeslagen')); refreshTitle();
 });
-$('contAd').onclick = () => { clearInterval(contIv); showRewardedAd().then(ok => ok ? reviveFromAd() : gameOver()); };
+$('contAd').onclick = () => { clearInterval(contIv); if (contShow) contShow(); };
 $('contNo').onclick = () => { clearInterval(contIv); gameOver(); };
-$('adOfferBtn').onclick = () => {
-  $('adOffer').hidden = true;
-  showRewardedAd().then(() => {
-    save.bank += S.coins; persist();
-    $('overAdd').textContent = '+' + S.coins * 2; $('overBank').textContent = save.bank;
-    show('over'); duckMusic(false); toast(F('Munten verdubbeld: +{n}', { n: S.coins })); sfx.buy();
-  });
-};
+$('adOfferBtn').onclick = () => { $('adOffer').hidden = true; if (dblShow) dblShow(); };
 $('helpBtn').onclick = () => { show('help'); $('help').scrollTop = 0; };
 $('helpBack').onclick = () => show('title');
 $('scoresBtn').onclick = () => { scoreTab = online() ? 'race' : 'mine'; renderBoard(); show('scores'); $('scores').scrollTop = 0; };
@@ -2711,6 +2776,7 @@ refreshTitle();
 syncSound();
 if (!save.lang || !save.name) showOnboard();
 flushPending();
+if (navigator.onLine) loadAds(); else addEventListener('online', loadAds, { once: true });
 
 addEventListener('resize', resize);
 resize(); fillWorld();
@@ -2723,7 +2789,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__opzij = { S, P, startRun, die, get grabbers() { return grabbers; }, get items() { return items; }, get gold() { return gold; }, save, crowd: () => crowd, trapsNear, roomsNear, trapHit, spikeState, audio: () => AC && { state: AC.state, t: AC.currentTime, step: mStep } };
+window.__opzij = { S, P, startRun, die, get grabbers() { return grabbers; }, get items() { return items; }, get gold() { return gold; }, save, crowd: () => crowd, trapsNear, roomsNear, trapHit, spikeState, audio: () => AC && { state: AC.state, t: AC.currentTime, step: mStep }, ads: () => ({ adApi, adPaused, runsThisSession }) };
 })();
 </script>
 
