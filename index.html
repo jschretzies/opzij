@@ -338,6 +338,10 @@ a.setrow.link span:last-child{font-size:22px;color:var(--ink-soft)}
 @keyframes popin{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.popcard{animation:none}}
 .wheel-row small{font-variant-numeric:tabular-nums}
+/* telefoon: geen zoom bij dubbel tikken, geen kopieermenu bij lang drukken, niet doorscrollen naar de pagina */
+html,body{touch-action:manipulation;-webkit-touch-callout:none}
+.screen{overscroll-behavior:contain}
+input{-webkit-touch-callout:default}
 @media (min-height:760px){.legend{gap:16px 18px}}
 @media (prefers-reduced-motion:reduce){.btn,#combo{transition:none}}
 </style>
@@ -1317,12 +1321,24 @@ function resize() {
   cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
   Z = clamp(Math.min(W, H) / 380, 0.85, 1.7);
   vw = W / Z; vh = H / Z;
-  kx = vw / 2 + 360; ky = vh / 2 + 360;
+  kx = vw / 2 + 280; ky = vh / 2 + 280;
   const want = Math.round((4 * kx * ky) / (S.theme === 'crowd' ? 2700 : 3900));
   while (crowd.length < want) crowd.push(makePerson(spawnPoint()));
   if (crowd.length > want) crowd.length = want;
 }
 const inView = (x, y, m) => Math.abs(x - cam.x) < vw / 2 + m && Math.abs(y - cam.y) < vh / 2 + m;
+// Vakjesrooster: zo hoeft elk poppetje alleen naar zijn buren te kijken in plaats van naar de hele menigte
+const GRID = 28, grid = new Map();
+const gkey = (cx, cy) => (cx + 50000) * 100000 + (cy + 50000);
+function buildGrid() {
+  for (const a of grid.values()) a.length = 0;
+  for (const f of crowd) { const k = gkey(Math.floor(f.x / GRID), Math.floor(f.y / GRID)); let a = grid.get(k); if (!a) { a = []; grid.set(k, a); } a.push(f); }
+  if (grid.size > 4000) { for (const [k, a] of grid) if (!a.length) grid.delete(k); }
+}
+function forNear(x, y, fn) {
+  const cx = Math.floor(x / GRID), cy = Math.floor(y / GRID);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = grid.get(gkey(cx + i, cy + j)); if (a) for (let q = 0; q < a.length; q++) fn(a[q]); }
+}
 const outKeep = (x, y, m = 0) => Math.abs(x - P.x) > kx + m || Math.abs(y - P.y) > ky + m;
 function spawnPoint(minD = 0) {
   for (let i = 0; i < 60; i++) {
@@ -1393,7 +1409,7 @@ function hash(a, b) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 function chunk(cx, cy) {
-  const key = cx + ',' + cy; let ch = obsCache.get(key); if (ch) return ch;
+  const key = cx * 1000003 + cy; let ch = obsCache.get(key); if (ch) return ch;
   const o = [], t = [], rooms = [], used = [];
   const WS = S.worldSeed | 0; let s = 0; const r = () => { s++; return hash(cx * 7919 + s * 131 + WS, cy * 6271 - s * 17 + Math.imul(WS, 7)); };
   const X0 = cx * CH, Y0 = cy * CH;
@@ -1773,6 +1789,7 @@ function update(dt) {
   const avoid = S.state !== 'title' && !P.dead;
   const pvx = P.vx, pvy = P.vy, ps = Math.hypot(pvx, pvy);
   const AV = 82;
+  buildGrid();
   for (const f of crowd) {
     f.a += rand(-1.5, 1.5) * dt;
     f.hx += Math.cos(f.a) * 6 * dt; f.hy += Math.sin(f.a) * 6 * dt;
@@ -1792,13 +1809,13 @@ function update(dt) {
     }
     // ruimte houden van elkaar (alleen dichtbij in beeld)
     if (inView(f.x, f.y, 80)) {
-      for (const o of crowd) {
-        if (o === f) continue;
-        const ox = f.x - o.x; if (ox > 20 || ox < -20) continue;
-        const oy = f.y - o.y; if (oy > 20 || oy < -20) continue;
+      forNear(f.x, f.y, o => {
+        if (o === f) return;
+        const ox = f.x - o.x; if (ox > 20 || ox < -20) return;
+        const oy = f.y - o.y; if (oy > 20 || oy < -20) return;
         const od = Math.hypot(ox, oy) || 0.01;
         if (od < 18) { const push = (18 - od) * 9 * dt; f.vx += ox / od * push * 10; f.vy += oy / od * push * 10; }
-      }
+      });
     }
     const damp = Math.exp(-7 * dt); f.vx *= damp; f.vy *= damp;
     f.x += f.vx * dt; f.y += f.vy * dt;
@@ -1893,12 +1910,12 @@ function update(dt) {
       if (g.chase) { tx = dx / d; ty = dy / d; sp = chaseSp * (g.lunge > 0 ? 1.5 : 1); }
       else { g.ph += rand(-1, 1) * dt; tx = dx / d * 0.6 + Math.cos(g.ph) * 0.4; ty = dy / d * 0.6 + Math.sin(g.ph) * 0.4; sp = 90; }
       let slow = 1;
-      for (const f of crowd) {
+      forNear(g.x, g.y, f => {
         const fx = f.x - g.x, fy = f.y - g.y;
-        if (fx > 24 || fx < -24 || fy > 24 || fy < -24) continue;
+        if (fx > 24 || fx < -24 || fy > 24 || fy < -24) return;
         const fd = Math.hypot(fx, fy) || 0.01;
         if (fd < 22) { slow *= 0.86; f.vx += fx / fd * 260 * dt * 4; f.vy += fy / fd * 260 * dt * 4; }
-      }
+      });
       slow = Math.max(slow, 0.5);
       const k = Math.min(1, dt * 5);
       g.vx += (tx * sp * slow - g.vx) * k; g.vy += (ty * sp * slow - g.vy) * k;
@@ -1947,12 +1964,12 @@ function update(dt) {
     const tz = trapZone(g.x, g.y, 30);
     if (tz) { const [tcx, tcy] = trapCenter(tz), ax = g.x - tcx, ay = g.y - tcy, ad = Math.hypot(ax, ay) || 1; tx = tx * 0.3 + ax / ad; ty = ty * 0.3 + ay / ad; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m; }
     let slow = 1;
-    for (const f of crowd) {
+    forNear(g.x, g.y, f => {
       const fx = f.x - g.x, fy = f.y - g.y;
-      if (fx > 22 || fx < -22 || fy > 22 || fy < -22) continue;
+      if (fx > 22 || fx < -22 || fy > 22 || fy < -22) return;
       const fd = Math.hypot(fx, fy) || 0.01;
       if (fd < 20) { slow *= 0.92; f.vx += fx / fd * 900 * dt; f.vy += fy / fd * 900 * dt; }
-    }
+    });
     slow = Math.max(slow, 0.7);
     const k = Math.min(1, dt * 6);
     g.vx += (tx * sp * slow - g.vx) * k; g.vy += (ty * sp * slow - g.vy) * k;
@@ -2019,7 +2036,7 @@ function update(dt) {
       if (ed < 24) { S.kx = (S.kx || 0) + r.dx * 1800 * dt + ex / (ed || 1) * 550 * dt; S.ky = (S.ky || 0) + r.dy * 1800 * dt + ey / (ed || 1) * 550 * dt; if (S.time - (S.lastBump || 0) > 0.12) { S.lastBump = S.time; sfx.bump(); } }
     }
     for (const g of grabbers) { const gx = g.x - r.x, gy = g.y - r.y; if (gx * gx + gy * gy < 500) { g.vx += r.dx * 600 * dt; g.vy += r.dy * 600 * dt; } }
-    for (const f of crowd) { const fx = f.x - r.x, fy = f.y - r.y; if (fx > -20 && fx < 20 && fy > -20 && fy < 20) { f.vx += (fx * 8 + r.dx * 300) * dt; f.vy += (fy * 8 + r.dy * 300) * dt; } }
+    forNear(r.x, r.y, f => { const fx = f.x - r.x, fy = f.y - r.y; if (fx > -20 && fx < 20 && fy > -20 && fy < 20) { f.vx += (fx * 8 + r.dx * 300) * dt; f.vy += (fy * 8 + r.dy * 300) * dt; } });
     if (Math.abs(r.x - cam.x) > vw + 200 || Math.abs(r.y - cam.y) > vh + 200) runners.splice(i, 1);
   }
 
@@ -3071,15 +3088,17 @@ if (navigator.onLine) loadAds(); else addEventListener('online', loadAds, { once
 addEventListener('resize', resize);
 resize(); fillWorld();
 
+const perf = { ms: 0, max: 0 };
 let last = performance.now();
 function frame(now) {
   let dt = Math.min((now - last) / 1000, 1 / 30); last = now;
   if (S.state === 'dying') dt *= 0.45;
-  update(dt); render();
+  const tw = performance.now(); update(dt); render(); const cost = performance.now() - tw;
+  perf.ms = perf.ms * 0.95 + cost * 0.05; perf.max = Math.max(perf.max * 0.995, cost);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__opzij = { S, P, startRun, die, get grabbers() { return grabbers; }, get items() { return items; }, get gold() { return gold; }, save, crowd: () => crowd, trapsNear, roomsNear, trapHit, spikeState, audio: () => AC && { state: AC.state, t: AC.currentTime, step: mStep }, ads: () => ({ adApi, adPaused, runsThisSession }), wheel: () => ({ wheelRot, spinning }) };
+window.__opzij = { S, P, startRun, die, get grabbers() { return grabbers; }, get items() { return items; }, get gold() { return gold; }, save, crowd: () => crowd, trapsNear, roomsNear, trapHit, spikeState, audio: () => AC && { state: AC.state, t: AC.currentTime, step: mStep }, ads: () => ({ adApi, adPaused, runsThisSession }), wheel: () => ({ wheelRot, spinning }), perf };
 })();
 </script>
 
