@@ -3101,7 +3101,45 @@ const EGG_CHANCE = { duck: 1 / 500, vacation: 1 / 500, grave: 1 / 500, steps: 1 
   dance: 1 / 1500, photo: 1 / 1500, piano: 1 / 1500, door: 1 / 1500, giant: 1 / 1500, ufo: 1 / 4000, mirror: 1 / 4000 };
 const EGG_SIZE = { queue: 140, steps: 60, dance: 70, photo: 80, piano: 100, giant: 60, ufo: 60, door: 60 };
 let extraEggs = [];
-function eggsAround(x, y, rr) { const a = nearField(x, y, rr, 'eggs'); return extraEggs.length ? a.concat(extraEggs) : a; }
+/* Ruimtecheck: welk stuk vloer heeft elk geheim nodig? Daar mag geen muur, zuil, kamermuur of val liggen. */
+const EGG_SPACE = {
+  duck: { c: 78 }, dance: { c: 64 }, ufo: { c: 42 }, giant: { c: 46 }, mirror: { c: 60 },
+  vacation: { r: [-34, -72, 54, 14] }, grave: { r: [-18, -42, 18, 8] }, queue: { r: [-20, -50, 264, 14] },
+  photo: { r: [-50, -16, 50, 98] }, piano: { r: [-94, -26, 94, 26] }, door: { r: [-52, -18, 52, 46] }, steps: { line: true },
+};
+function spotClear(x, y, m) {
+  for (const o of obsNear(x, y, 100)) if (!o.egg && inObs(o, x, y, m)) return false;
+  return !trapZone(x, y, m);
+}
+function eggFits(k, x, y, sx, sy) {
+  const sp = EGG_SPACE[k]; if (!sp) return spotClear(x, y, 14);
+  if (sp.c) { for (let dx = -sp.c; dx <= sp.c; dx += 18) for (let dy = -sp.c; dy <= sp.c; dy += 18) if (dx * dx + dy * dy <= sp.c * sp.c && !spotClear(x + dx, y + dy, 8)) return false; return true; }
+  if (sp.r) { const [x0, y0, x1, y1] = sp.r; for (let dx = x0; dx <= x1; dx += 16) for (let dy = y0; dy <= y1; dy += 16) if (!spotClear(x + dx, y + dy, 6)) return false; return true; }
+  for (let i = 0; i <= 14; i++) { const k2 = i / 14; if (!spotClear(sx + (x - sx) * k2, sy + (y - sy) * k2, 8)) return false; }
+  return spotClear(x, y, 20);
+}
+const EGG_TRIES = [[0, 0], [70, 0], [-70, 0], [0, 70], [0, -70], [70, 70], [-70, 70], [70, -70], [-70, -70], [140, 0], [-140, 0], [0, 140], [0, -140], [140, 140], [-140, -140], [140, -140], [-140, 140], [210, 0], [-210, 0], [0, 210], [0, -210]];
+function moveEgg(e, dx, dy) {
+  e.x += dx; e.y += dy;
+  if (e.kids) e.kids.forEach(q => { q.x += dx; q.y += dy; });
+  if (e.dx !== undefined) { e.dx += dx; e.dy += dy; }
+  if (e.sx !== undefined) { e.sx += dx; e.sy += dy; }
+  if (e.hx !== undefined) { e.hx += dx; e.hy += dy; }
+  if (e.sortY !== undefined) e.sortY += dy;
+}
+function validateEgg(e) {
+  if (e.checked) return; e.checked = true;
+  const fixed = !!e.obs; // deur en reus hebben een eigen obstakel en kunnen niet schuiven
+  for (const [dx, dy] of fixed ? [[0, 0]] : EGG_TRIES) {
+    if (eggFits(e.k, e.x + dx, e.y + dy, (e.sx ?? 0) + dx, (e.sy ?? 0) + dy)) { if (dx || dy) moveEgg(e, dx, dy); return; }
+  }
+  e.dead = true; if (e.obs) { e.obs.r = 0; e.obs.w = 0; e.obs.h = 0; }
+}
+function eggsAround(x, y, rr) {
+  const a = nearField(x, y, rr, 'eggs'), all = extraEggs.length ? a.concat(extraEggs) : a, out = [];
+  for (const e of all) { validateEgg(e); if (!e.dead) out.push(e); }
+  return out;
+}
 function makeEgg(k, x, y, r, o) {
   const e = { k, x, y, t: 0, done: false };
   if (k === 'duck') { e.ang = r() * TAU; e.kids = [...Array(5)].map(() => ({ x, y })); e.follow = 0; e.dx = x; e.dy = y; }
@@ -3110,8 +3148,8 @@ function makeEgg(k, x, y, r, o) {
   else if (k === 'dance') { e.cols = [...Array(8)].map((_, i) => CROWD[i % CROWD.length]); }
   else if (k === 'photo') { e.cols = [...Array(4)].map(() => CROWD[(r() * CROWD.length) | 0]); e.flash = 4; e.sortY = y + 80; }
   else if (k === 'piano') { e.seq = []; e.press = Array(8).fill(0); e.last = -1; }
-  else if (k === 'door') { o.push({ k: 'rect', x: x - 45, y: y - 13, w: 90, h: 26 }); e.sortY = y + 14; e.open = 0; }
-  else if (k === 'giant') { o.push({ k: 'circ', x, y: y - 6, r: 24, hidden: true }); e.col = CROWD[(r() * CROWD.length) | 0]; e.awake = 0; }
+  else if (k === 'door') { e.obs = { k: 'rect', x: x - 45, y: y - 13, w: 90, h: 26, egg: true }; o.push(e.obs); e.sortY = y + 14; e.open = 0; }
+  else if (k === 'giant') { e.obs = { k: 'circ', x, y: y - 6, r: 24, hidden: true, egg: true }; o.push(e.obs); e.col = CROWD[(r() * CROWD.length) | 0]; e.awake = 0; }
   else if (k === 'ufo') { e.cycle = r() * 7; }
   else if (k === 'mirror') { e.hx = x; e.hy = y; e.near = 0; e.vx = 0; e.vy = 0; }
   else if (k === 'grave') { e.still = 0; e.ghost = 0; }
@@ -3228,7 +3266,7 @@ function updateEggs(dt, playing) {
       e.cycle = (e.cycle + dt) % 7; e.beam = e.cycle > 4.5;
       if (playing && e.beam && !e.done && d < 26 && !(S.abduct > 0)) { S.abduct = 1.4; S.invuln = 3; tone(300, 1.4, 'sine', 0.08, 900); eggFound(e, true); }
     } else if (e.k === 'mirror') {
-      if (d < 320) { e.x += -P.vx * dt; e.y += P.vy * dt; }
+      if (d < 320) { e.vx = -P.vx; e.vy = P.vy; e.x += e.vx * dt; e.y += e.vy * dt; collide(e, 10); }
       const hx = e.hx - e.x, hy = e.hy - e.y, hd = Math.hypot(hx, hy);
       if (hd > 170) { e.x += hx / hd * (hd - 170); e.y += hy / hd * (hd - 170); }
       e.mvx = -P.vx; e.mvy = P.vy;
@@ -3498,9 +3536,19 @@ function devSpawn(k) {
     f.x = f.hx = P.x; f.y = f.hy = P.y - 110; f.vx = f.vy = 0; f.rb = true; toast('Het regenboogpoppetje staat boven je'); return;
   }
   const off = { queue: [-150, -150], piano: [0, -130], steps: [0, -170], giant: [0, -200], ufo: [0, -170], door: [0, -140], photo: [0, -190], dance: [0, -170] }[k] || [0, -150];
-  const e = makeEgg(k, P.x + off[0], P.y + off[1], Math.random, extraObs);
+  // zoek een vrije plek: eerst vlak voor je, dan steeds verder rondom
+  let spot = null;
+  const cands = [];
+  for (let rr = 0; rr <= 420 && !spot; rr += 60) for (let a = 0; a < TAU - 0.01; a += rr ? Math.PI / 6 : TAU) cands.push([off[0] + Math.cos(a) * rr, off[1] + Math.sin(a) * rr]);
+  for (const [ox, oy] of cands) {
+    const x = P.x + ox, y = P.y + oy, sx = P.x, sy = P.y - 20;
+    if (Math.hypot(ox, oy) < 90 && k !== 'steps') continue;
+    if (eggFits(k, x, y, sx, sy)) { spot = [x, y]; break; }
+  }
+  if (!spot) { toast('Geen vrije plek hier, loop een stukje verder en probeer opnieuw'); return; }
+  const e = makeEgg(k, spot[0], spot[1], Math.random, extraObs);
   if (k === 'steps') { e.sx = P.x; e.sy = P.y - 20; }
-  extraEggs.push(e);
+  e.checked = true; extraEggs.push(e);
 }
 function startDev() {
   startRun('normal'); S.dev = true; S.invuln = 1e9; grabbers.length = 0; $('devBtn').hidden = false;
@@ -3571,7 +3619,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__opzij = { S, P, startRun, die, get grabbers() { return grabbers; }, get items() { return items; }, get gold() { return gold; }, save, crowd: () => crowd, trapsNear, roomsNear, trapHit, spikeState, audio: () => AC && { state: AC.state, t: AC.currentTime, step: mStep }, ads: () => ({ adApi, adPaused, runsThisSession }), wheel: () => ({ wheelRot, spinning }), perf, eggTest: k => { const e = makeEgg(k, P.x + 140, P.y, Math.random, []); extraEggs.push(e); return e; }, clearEggs: () => { extraEggs = []; }, eggsAround: (x, y, r) => nearField(x, y, r, 'eggs'), tick: (sec) => { for (let i = 0; i < Math.round(sec * 60); i++) update(1 / 60); render(); } };
+window.__opzij = { S, P, startRun, die, get grabbers() { return grabbers; }, get items() { return items; }, get gold() { return gold; }, save, crowd: () => crowd, trapsNear, roomsNear, trapHit, spikeState, audio: () => AC && { state: AC.state, t: AC.currentTime, step: mStep }, ads: () => ({ adApi, adPaused, runsThisSession }), wheel: () => ({ wheelRot, spinning }), perf, eggTest: k => { const e = makeEgg(k, P.x + 140, P.y, Math.random, []); extraEggs.push(e); return e; }, clearEggs: () => { extraEggs = []; }, eggsAround: (x, y, r) => nearField(x, y, r, 'eggs'), eggFits, eggsLive: (x, y, r) => eggsAround(x, y, r), devSpawn: k => devSpawn(k), extra: () => extraEggs, tick: (sec) => { for (let i = 0; i < Math.round(sec * 60); i++) update(1 / 60); render(); } };
 })();
 </script>
 
