@@ -1,6 +1,6 @@
 // Zorgt dat Move! ook zonder internet werkt, ook de lettertypes.
 // Verhoog VERSIE bij elke nieuwe uitgave, dan haalt de telefoon de nieuwe versie op.
-const VERSIE = 'move-v17';
+const VERSIE = 'move-v18';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&display=swap';
 const BESTANDEN = [
   './',

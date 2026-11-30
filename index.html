@@ -352,6 +352,12 @@ input{-webkit-touch-callout:default}
 .eggcard b{font-size:14px}
 .eggcard small{font-size:12.5px;color:var(--ink-soft);line-height:1.3}
 .eggcard .rw{font-size:12.5px;font-weight:700;color:#b07d00}
+/* TIJDELIJK: testmodus geheimen */
+.devbtn{pointer-events:auto;position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 108px);border:0;border-radius:12px;background:#8e6cff;color:#fff;font-family:var(--body);font-weight:800;font-size:14px;padding:9px 13px;cursor:pointer;z-index:5}
+.devcard{width:min(380px,100%);max-height:86vh;overflow-y:auto}
+.devgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.devgrid button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 8px;font-family:var(--body);font-weight:700;font-size:13.5px;color:var(--ink);cursor:pointer}
+.devgrid button:active{background:var(--line)}
 @media (min-height:760px){.legend{gap:16px 18px}}
 @media (prefers-reduced-motion:reduce){.btn,#combo{transition:none}}
 </style>
@@ -373,6 +379,7 @@ input{-webkit-touch-callout:default}
     <div id="eventPill" hidden></div>
     <div id="power" hidden><canvas id="powerIcon" width="44" height="44" style="width:22px;height:22px"></canvas><span id="powerName"></span><span class="bar"><b id="powerBar"></b></span></div>
   </div>
+  <button id="devBtn" class="devbtn" hidden>Geheimen</button>
   <button id="pauseBtn" aria-label="Pauze" data-ta><span><i></i><i></i></span></button>
 </div>
 <div id="hint" hidden data-t>Zet je duim ergens neer en sleep om te lopen</div>
@@ -459,6 +466,15 @@ input{-webkit-touch-callout:default}
   </div>
 </div>
 
+<div id="devSheet" class="pop" hidden>
+  <div class="popcard devcard">
+    <h2>Geheimen bekijken</h2>
+    <p>Kies er een; hij verschijnt vlak voor je. Telt niet mee voor je voortgang.</p>
+    <div class="devgrid" id="devGrid"></div>
+    <button id="devClose" class="btn quiet">Sluiten</button>
+  </div>
+</div>
+
 <section id="settings" class="screen" hidden>
   <div class="inner">
     <header class="subbar"><button id="settingsBack" class="backbtn" aria-label="Terug" data-ta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-t>Instellingen</h2></header>
@@ -471,6 +487,7 @@ input{-webkit-touch-callout:default}
       <div class="setrow"><span data-t>Taal</span><div class="seg"><button data-lang="nl">NL</button><button data-lang="en">EN</button></div></div>
       <button class="setrow" id="soundBtnT"><span data-t>Geluidseffecten</span><i class="switch"></i></button>
       <button class="setrow" id="musicBtnT"><span data-t>Muziek</span><i class="switch"></i></button>
+      <button class="setrow" id="devEggsBtn"><span>Geheimen bekijken (tijdelijk)</span><span aria-hidden="true">›</span></button>
       <a class="setrow link" href="privacy.html"><span data-t>Privacy en reclame</span><span aria-hidden="true">›</span></a>
     </div>
   </div>
@@ -1576,7 +1593,8 @@ function nearField(x, y, r, f) {
     }
   return out;
 }
-const obsNear = (x, y, r) => nearField(x, y, r, 'o');
+let extraObs = []; // TIJDELIJK: muurtjes van testgeheimen
+const obsNear = (x, y, r) => extraObs.length ? nearField(x, y, r, 'o').concat(extraObs) : nearField(x, y, r, 'o');
 const trapsNear = (x, y, r) => nearField(x, y, r, 't');
 const roomsNear = (x, y, r) => nearField(x, y, r, 'rooms');
 
@@ -1854,7 +1872,7 @@ function spawnGrabber() {
 function update(dt) {
   S.time += dt;
   const playing = S.state === 'play', dying = S.state === 'dying';
-  if (S.state === 'paused' || adPaused) return;
+  if (S.state === 'paused' || adPaused || devOpen) return;
   if (playing) { S.t += dt; const sec = Math.floor(S.t); if (sec !== S.lastSec) { S.lastSec = sec; $('timeN').textContent = fmtTime(sec); } }
 
   // Speler
@@ -2001,7 +2019,7 @@ function update(dt) {
   // Grijpers
   if (playing) {
     const want = S.t < 3 ? 0 : Math.min(1 + Math.floor((S.t - 3) / 11), 12) + (S.theme === 'rush' ? 2 : 0);
-    if (grabbers.length < want) spawnGrabber();
+    if (!S.dev && grabbers.length < want) spawnGrabber();
   }
   const chaseSp = 140 + Math.min(S.t * 0.7, 62) + (S.theme === 'rush' ? 12 : 0);
   for (let i = grabbers.length - 1; i >= 0; i--) {
@@ -2113,7 +2131,7 @@ function update(dt) {
 
   // Events
   if (playing) {
-    if (!S.ev && S.t > S.evNext) startEvent();
+    if (!S.dev && !S.ev && S.t > S.evNext) startEvent();
     if (S.ev) {
       const ev = S.ev; ev.t -= dt;
       $('eventPill').textContent = L(EVENTS[ev.k].name) + ' ' + Math.ceil(ev.t);
@@ -2380,6 +2398,7 @@ function updateHud() {
 }
 function show(id) { ['title', 'pause', 'over', 'shop', 'help', 'scores', 'album', 'onboard', 'settings', 'cont', 'adplay', 'wheel'].forEach(s => { $(s).hidden = s !== id; }); }
 function startRun(mode) {
+  S.dev = false; devOpen = false; extraEggs = []; extraObs = []; $('devBtn').hidden = true; $('devSheet').hidden = true;
   ensureAudio();
   S.mode = mode === 'race' ? 'race' : 'normal';
   if (S.mode === 'race') {
@@ -2412,6 +2431,7 @@ function pause() {
 }
 function resume() { if (S.state !== 'paused') return; S.state = 'play'; show(null); ensureAudio(); duckMusic(false); }
 function toMenu() {
+  S.dev = false; devOpen = false; extraEggs = []; extraObs = []; $('devBtn').hidden = true; $('devSheet').hidden = true;
   S.state = 'title'; $('hud').hidden = true; $('hint').hidden = true;
   refreshTitle(); show('title'); fillWorld();
 }
@@ -2819,6 +2839,7 @@ function interstitial() {
 }
 let contIv = null, contShow = null;
 function afterDeath() {
+  if (S.dev) { toMenu(); return; }
   if (S.mode === 'normal' && adsReady() && !S.adRevived && S.t >= 20 && Math.random() < 0.6) {
     S.state = 'cont';
     requestReward('continue', {
@@ -3099,6 +3120,11 @@ function makeEgg(k, x, y, r, o) {
 }
 function eggFound(e, extra) {
   if (e.done) return; e.done = true;
+  if (S.dev) { // TIJDELIJK: testmodus telt niet mee
+    toast('Test: ' + L(EGG_DEFS[e.k].name) + ' werkt!'); sfx.mission();
+    if (S.state === 'play') { burst(e.x ?? P.x, (e.y ?? P.y) - 20, GOLD, 26, 240, 3.5); burst(e.x ?? P.x, (e.y ?? P.y) - 20, '#ff7ac6', 14, 200, 3); }
+    return;
+  }
   const def = EGG_DEFS[e.k], first = !(save.eggs || {})[e.k];
   save.eggs = save.eggs || {};
   let txt;
@@ -3463,6 +3489,33 @@ $('wheelBack').onclick = () => {
 $('spinBtn').onclick = spinWheel;
 $('wheelPopGo').onclick = () => { closeWheelPop(); wheelFrom = 'title'; openWheel(); };
 $('wheelPopLater').onclick = closeWheelPop;
+/* TIJDELIJK: testmodus om de geheimen te bekijken. Later weghalen (zoek op 'TIJDELIJK'). */
+var devOpen = false;
+function devSpawn(k) {
+  extraEggs = []; extraObs = [];
+  if (k === 'rainbow') {
+    const f = crowd.reduce((b, c) => Math.hypot(c.x - P.x, c.y - P.y) < Math.hypot(b.x - P.x, b.y - P.y) ? c : b, crowd[0]);
+    f.x = f.hx = P.x; f.y = f.hy = P.y - 110; f.vx = f.vy = 0; f.rb = true; toast('Het regenboogpoppetje staat boven je'); return;
+  }
+  const off = { queue: [-150, -150], piano: [0, -130], steps: [0, -170], giant: [0, -200], ufo: [0, -170], door: [0, -140], photo: [0, -190], dance: [0, -170] }[k] || [0, -150];
+  const e = makeEgg(k, P.x + off[0], P.y + off[1], Math.random, extraObs);
+  if (k === 'steps') { e.sx = P.x; e.sy = P.y - 20; }
+  extraEggs.push(e);
+}
+function startDev() {
+  startRun('normal'); S.dev = true; S.invuln = 1e9; grabbers.length = 0; $('devBtn').hidden = false;
+  setTimeout(() => { $('hint').hidden = true; }, 50);
+  openDevSheet();
+}
+function openDevSheet() {
+  const g = $('devGrid'); g.innerHTML = '';
+  for (const k in EGG_DEFS) { const b = document.createElement('button'); b.textContent = L(EGG_DEFS[k].name); b.onclick = () => { closeDevSheet(); devSpawn(k); }; g.appendChild(b); }
+  devOpen = true; joy.on = false; $('devSheet').hidden = false;
+}
+function closeDevSheet() { devOpen = false; $('devSheet').hidden = true; }
+$('devEggsBtn').onclick = startDev;
+$('devBtn').onclick = openDevSheet;
+$('devClose').onclick = closeDevSheet;
 $('wheelPop').addEventListener('click', e => { if (e.target === $('wheelPop')) closeWheelPop(); });
 $('wheelAdBtn').onclick = () => { wheelAdUsed = true; $('wheelAdBtn').hidden = true; if (wheelAdShow) wheelAdShow(); };
 $('helpBtn').onclick = () => { show('help'); $('help').scrollTop = 0; };
