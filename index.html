@@ -98,7 +98,7 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(54px,17vw,84px);li
 #mission span{min-width:0}
 #mission b{font-variant-numeric:tabular-nums;white-space:nowrap}
 #missionDot{width:11px;height:11px;border-radius:50%;flex:none}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 122px);transform:translateX(-50%);background:var(--ink);color:#fff;
+#toast{z-index:50;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 122px);transform:translateX(-50%);background:var(--ink);color:#fff;
   font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{animation:toastIn .25s ease-out}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -1017,8 +1017,8 @@ const SKINS = [
   { id: 'ghost', name: 'Spook', col: '#ffffff', price: 40000, eye: INK, outline: true },
   { id: 'rainbow', name: 'Regenboog', col: 'rainbow', price: 100000 },
   { id: 'mirror', name: 'Spiegel', col: '#c9d1df', egg: 'mirror', eye: INK, outline: true },
-  { id: 'goldskin', name: 'Goud', col: '#ffb800', egg: 'code', eye: INK },
 ];
+if (save.skin === 'goldskin') save.skin = 'ink';
 const skin = () => SKINS.find(s => s.id === save.skin) || SKINS[0];
 /* Kleding: hoedjes, gezicht en sporen. 'race' = te verdienen in de dagrace in plaats van te kopen */
 const HATS = [
@@ -3075,7 +3075,6 @@ const EGG_DEFS = {
   ufo: { name: 'Ontvoerd!', hint: 'Kijk eens omhoog', reward: { cat: 'hat', id: 'ufo' } },
   mirror: { name: 'Spiegelpoppetje', hint: 'Wie doet jou na?', reward: { cat: 'skin', id: 'mirror' } },
   rainbow: { name: 'Regenboogpoppetje', hint: 'Eén op de vele duizenden', reward: { cat: 'trail', id: 'rainbow', coins: 2500 } },
-  code: { name: 'Geheime code', hint: 'Soms helpt het om rondjes te draaien', reward: { cat: 'skin', id: 'goldskin' } },
 };
 const EGG_CHANCE = { duck: 1 / 500, vacation: 1 / 500, grave: 1 / 500, steps: 1 / 500, queue: 1 / 500,
   dance: 1 / 1500, photo: 1 / 1500, piano: 1 / 1500, door: 1 / 1500, giant: 1 / 1500, ufo: 1 / 4000, mirror: 1 / 4000 };
@@ -3319,22 +3318,6 @@ function drawEggTop(e) {
     ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(gx - 4, gy - 11, 1.7, 0, TAU); ctx.arc(gx + 4, gy - 11, 1.7, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
   }
 }
-// geheime code in het menu: drie rondjes met je duim (we tellen hoeveel de beweging in totaal draait)
-(function () {
-  let on = false, sum = 0, lx = 0, ly = 0, prevA = null;
-  const el = $('title');
-  el.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; on = true; sum = 0; lx = e.clientX; ly = e.clientY; prevA = null; });
-  el.addEventListener('pointermove', e => {
-    if (!on) return;
-    const dx = e.clientX - lx, dy = e.clientY - ly; if (dx * dx + dy * dy < 36) return;
-    const a = Math.atan2(dy, dx); lx = e.clientX; ly = e.clientY;
-    if (prevA !== null) { let da = a - prevA; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU; sum += da; }
-    prevA = a;
-    if (Math.abs(sum) > TAU * 3) { on = false; eggFound({ k: 'code' }); refreshTitle(); }
-  });
-  const end = () => { on = false; };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-})();
 function renderEggs() {
   const box = $('eggList'); box.innerHTML = ''; const found = save.eggs || {};
   let cnt = 0;
